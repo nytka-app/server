@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.36.10](https://github.com/nytka-app/server/compare/v0.36.9...v0.36.10) (2026-11-30)
+
+
+### Bug Fixes
+
+* **topics:** DueAsync computes membership once instead of per topic and conversation ([#361](https://github.com/nytka-app/server/issues/361)) ([0fa6dcc](https://github.com/nytka-app/server/commit/0fa6dccd520b1b2ab49f6d6efba66ed6a9c5f405))
+
 ## [0.36.9](https://github.com/nytka-app/server/compare/v0.36.8...v0.36.9) (2026-10-30)
 
 
