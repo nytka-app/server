@@ -92,9 +92,17 @@ public sealed class TopicStore(NpgsqlDataSource dataSource)
         await using var connection = await dataSource.OpenConnectionAsync(ct);
         return (await connection.QueryAsync<Guid>(new CommandDefinition(
             $"""
+            with members as (
+                select tp.id as topic_id, ct.conversation_id from topics tp
+                join conversation_tags ct on ct.tag_id = tp.tag_id where tp.kind = 'tag'
+                union
+                select tp.id, s.conversation_id from segments s {SpeakerLabel.Joins}
+                join topics tp on tp.kind = 'person' and tp.person_id = {SpeakerLabel.PersonId}
+                where {SpeakerLabel.IsUser} is not true)
             select tp.id from topics tp
             where tp.failures < @maxFailures and exists (
-                select 1 from conversations c where c.id in {Members} and c.ai_summary is not null and {Foldable}
+                select 1 from members m join conversations c on c.id = m.conversation_id
+                where m.topic_id = tp.id and c.ai_summary is not null and {Foldable}
                 and not exists (select 1 from topic_folds f where f.topic_id = tp.id and f.conversation_id = c.id))
             order by tp.updated_at, tp.id limit @limit
             """,
