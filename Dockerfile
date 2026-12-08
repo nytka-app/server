@@ -1,7 +1,7 @@
 # --platform=$BUILDPLATFORM pins the SDK to the machine doing the building, and TARGETARCH drives
 # what it emits. Without it, a multi-arch buildx build runs the whole SDK under QEMU for the
 # foreign architecture, and a plain build silently matches the builder's architecture.
-FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0-noble AS build
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:11.0-resolute AS build
 ARG TARGETARCH
 ARG VERSION=0.0.0-dev
 WORKDIR /src
@@ -35,7 +35,7 @@ RUN dotnet publish src/Nytka.Server/Nytka.Server.csproj \
         --no-restore
 
 # No --platform here: the runtime image must match the target, which buildx supplies.
-FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble AS final
+FROM mcr.microsoft.com/dotnet/aspnet:11.0-resolute AS final
 WORKDIR /app
 
 # The runtime image ships neither curl nor wget, so the Compose healthcheck has nothing to probe

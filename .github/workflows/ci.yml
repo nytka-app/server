@@ -30,7 +30,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
       # Before the build, which copies TitaNet-small beside the test binaries; NYTKA_REQUIRE_SPEAKER_MODEL
       # makes a missing file fail the voice tests instead of skipping them.
       - run: scripts/fetch-speaker-model.sh
