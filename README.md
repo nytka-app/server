@@ -12,6 +12,8 @@
 
 > Self-hosted server for the Omi AI necklace: transcribes, summarizes and searches your recordings on a machine you run.
 
+Docs: <https://hrabovskyi.online/projects/nytka/docs/>
+
 <!-- readme:status:start -->
 **Parked**. It works; I am not changing it now and may come back.
 <!-- readme:status:end -->
