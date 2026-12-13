@@ -12,6 +12,7 @@ public sealed class UsageApiTests(PostgresFixture db) : IAsyncLifetime, IClassFi
     private readonly NytkaApiFactory _server = new(db, s =>
     {
         s["Nytka:Stt:Model"] = "soniox";
+        s["Nytka:Stt:Prices"] = TestPrices.Json;
         s["Nytka:Stt:MonthlyBudgetUsd"] = "10";
         s["Nytka:User:TimeZone"] = "Europe/Kyiv";
     });

@@ -69,7 +69,7 @@ public sealed class SettingsApiTests(PostgresFixture db) : IAsyncLifetime, IClas
                 "tags.suggest", "tags.auto", "privacy.hide", "topics.enabled", "rollups.enabled", "events.silenceMinutes",
                 "timeline.scenes", "calendar.icsUrl", "calendar.briefMinutes",
                 "speech.mode", "speech.mediaThreshold",
-                "stt.prices", "stt.monthlyBudgetUsd", "stt.budgetWarningPercent", "stt.budgetModel",
+                "stt.prices", "stt.calibration", "prices.sourceUrl", "prices.apiKey", "stt.monthlyBudgetUsd", "stt.budgetWarningPercent", "stt.budgetModel",
                 "insights.trustedAfterDays", "tracks.enabled", "tracks.threshold", "tracks.meaning", "situations.enabled", "rethink.enabled", "rethink.maxUsdPerNight", "rethink.maxDaysPerNight",
                 "nudges.enabled", "nudges.quietFrom", "nudges.quietTo",
                 "labeling.keepClips", "eval.goldenDays",

@@ -28,21 +28,17 @@ public sealed record EnginePrice(
 }
 
 /// <summary>
-/// <c>stt.prices</c>: a JSON object from engine (the <c>model</c> Nytka sends, any case) to its <see cref="EnginePrice"/>
-/// fields, each optional and 0 when left out. An engine the table does not name costs nothing, as a local one does.
+/// <c>stt.prices</c>: the operator's own prices, a JSON object from engine (the <c>model</c> Nytka sends, any case) to its
+/// <see cref="EnginePrice"/> fields, each optional and 0 when left out. It holds no number by default: an engine it names is
+/// the operator's data (<c>{"my-local":{}}</c> says an engine is free), and an engine it does not name is priced from the shared
+/// table <see cref="PriceSource"/> reads, or is UNKNOWN (<see cref="RateOf"/> is null), never 0.
 /// </summary>
 public sealed class PriceTable(IReadOnlyDictionary<string, EnginePrice> engines)
 {
     public const string Key = "stt.prices";
 
-    /// <summary>
-    /// Soniox async: audio $1.50 per million tokens at about 30,000 tokens an hour, text in and out $3.50 per million. The
-    /// 390 tokens a request and 3 characters a token are fitted to a real bill: 4,717 batches, 16 hours of mostly Ukrainian
-    /// speech and 811,000 characters of text cost $8.10 from 27 September to 20 October 2026, against $8.11 by this table.
-    /// stt's context is 611 characters, under 390 tokens: the request term also carries a per-request charge the bill hides.
-    /// </summary>
-    public const string Default =
-        """{"soniox":{"audioTokensPerHour":30000,"audioUsdPerMillionTokens":1.5,"requestTokens":390,"textInUsdPerMillionTokens":3.5,"textCharsPerToken":3,"textOutUsdPerMillionTokens":3.5}}""";
+    /// <summary>No engine named: every price comes from the shared table or is unknown.</summary>
+    public const string Default = "{}";
 
     private const int MaxEngines = 32;
 
@@ -51,7 +47,8 @@ public sealed class PriceTable(IReadOnlyDictionary<string, EnginePrice> engines)
 
     public static PriceTable Empty { get; } = new(new Dictionary<string, EnginePrice>());
 
-    public UsageRate RateOf(string engine) => engines.TryGetValue(engine, out var price) ? price.Rate : default;
+    /// <summary>The engine's rate, or null (UNKNOWN) when the table does not name it.</summary>
+    public UsageRate? RateOf(string engine) => engines.TryGetValue(engine, out var price) ? price.Rate : null;
 
     /// <summary>The engine's price, or null when the table does not name it.</summary>
     public EnginePrice? PriceOf(string engine) => engines.TryGetValue(engine, out var price) ? price : null;

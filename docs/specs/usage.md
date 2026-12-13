@@ -21,19 +21,35 @@ the first start it adds nothing.
 
 ## Prices
 
-`stt.prices` is JSON by engine. A request costs
+The server ships with no price. An engine's price comes from, in order:
+
+1. `stt.prices`, the operator's own table, JSON by engine (their data: `{"parakeet":{}}` says a local engine is free; a field
+   left out is 0, an engine left out is not named);
+2. the shared table at `prices.sourceUrl` (`prices.apiKey` is its bearer token, environment only): its `engines` row whose
+   `match` (a case-insensitive regex searched in the engine's name) fits, read as `stt_async` audio and text rates per million
+   tokens. The server fetches it when it needs a price an operator table does not give, keeps the last body it fetched in
+   `price_copy` with its fetch time, and prices from that copy when a fetch fails (`prices.error` in the report says why and
+   `prices.fetchedAt` how old the copy is). It follows no redirect;
+3. otherwise the cost is UNKNOWN: `cost_usd` is null, the report shows `null`, and nothing sums it as 0. A row stays null once
+   written; the server does not reprice earlier rows.
+
+A request costs
 
     requestTokens × textInUsdPerMillionTokens / 1e6
     + audio hours × audioTokensPerHour × audioUsdPerMillionTokens / 1e6
     + text characters / textCharsPerToken × textOutUsdPerMillionTokens / 1e6
 
-A field left out is 0, and an engine the table does not name costs nothing, as Parakeet on the box does. The default is
-Soniox async: audio $1.50 per million tokens at about 30,000 tokens an hour, text in and out $3.50 per million. Soniox
-bills the context text that `stt` sends with every request (611 characters, `stt` logs it per call), so a request has a
-fixed cost. `requestTokens` (390) and `textCharsPerToken` (3) are fitted to a real bill: 4,717 batches, 16 hours of mostly
-Ukrainian speech and 811,000 characters cost $8.10 from 27 September to 20 October 2026, and $8.11 by this table. 611
-characters are fewer than 390 tokens, so the fixed term also carries some other per-request charge the bill does not
-itemize; either way about 80% of the estimate is per request, so fewer, longer batches cut the bill most. Soniox has no usage API, so the ledger is an estimate, not the bill.
+`stt.calibration` holds `audioTokensPerHour`, `requestTokens` and `textCharsPerToken`: what the operator's own usage measured,
+not prices, applied to the rates of a shared-table row (an `stt.prices` entry carries its own). The defaults (30,000, 390 and 3)
+are fitted to one real bill: 4,717 batches, 16 hours of mostly Ukrainian speech and 811,000 characters cost $8.10 from
+27 September to 20 October 2026. The speech service bills the context text that `stt` sends with every request (611
+characters, `stt` logs it per call), which is fewer than 390 tokens, so the fixed term also carries some other per-request
+charge the bill does not itemize; either way about 80% of the estimate is per request, so fewer, longer batches cut the bill
+most. Soniox has no usage API, so the ledger is an estimate, not the bill.
+
+The month's budget and a paid pass's affordability count only requests with a known cost: a request of unknown cost can be
+neither limited nor warned about, so name your local engine in `stt.prices` or point the server at a table. A day, a month and
+the forecast whose requests include an unknown cost are `null`, not a partial sum; the engine lines say which engine.
 
 ## The report
 

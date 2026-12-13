@@ -19,7 +19,7 @@ public static class UsageEndpoints
 
     /// <summary><paramref name="from"/> and <paramref name="to"/> are local dates, both inclusive; by default the month so far.</summary>
     private static async Task<IResult> GetAsync(
-        string? from, string? to, UsageStore usage, SettingsService settings, TimeProvider time, CancellationToken ct)
+        string? from, string? to, UsageStore usage, PriceSource prices, SettingsService settings, TimeProvider time, CancellationToken ct)
     {
         var now = time.GetUtcNow();
         var zone = UserTimeZone.Resolve(settings);
@@ -61,10 +61,10 @@ public static class UsageEndpoints
         var recent = await DaysAsync(usage, today.AddDays(-UsageReport.LookbackDays), today, zone, ct);
         var month = UsageReport.Month(recent, today);
         var budget = UsageReport.Budget(
-            UsageSettings.Budget(settings), UsageSettings.WarningPercent(settings), UsageSettings.BudgetModel(settings), month.CostUsd,
-            await usage.OverBudgetBatchesAsync(ct));
+            UsageSettings.Budget(settings), UsageSettings.WarningPercent(settings), UsageSettings.BudgetModel(settings),
+            await usage.SpentSinceAsync(DigestDay.Bounds(new DateOnly(today.Year, today.Month, 1), zone).From, ct), await usage.OverBudgetBatchesAsync(ct));
 
-        return Results.Ok(new UsageResponse(UserTimeZone.Name(zone), DigestDay.Text(first), DigestDay.Text(last), days, month, budget));
+        return Results.Ok(new UsageResponse(UserTimeZone.Name(zone), DigestDay.Text(first), DigestDay.Text(last), days, month, budget, await prices.StatusAsync(ct)));
     }
 
     private static async Task<IReadOnlyList<UsageDay>> DaysAsync(UsageStore usage, DateOnly first, DateOnly last, TimeZoneInfo zone, CancellationToken ct)

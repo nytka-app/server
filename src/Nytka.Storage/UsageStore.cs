@@ -4,10 +4,10 @@ using Npgsql;
 namespace Nytka.Storage;
 
 /// <summary>One answered transcription request; <paramref name="OverBudget"/> when it went to the budget model instead of the usual one.</summary>
-public sealed record NewUsage(long BatchId, Guid ConversationId, DateTimeOffset At, string Engine, long AudioMs, int TextChars, decimal CostUsd, bool OverBudget);
+public sealed record NewUsage(long BatchId, Guid ConversationId, DateTimeOffset At, string Engine, long AudioMs, int TextChars, decimal? CostUsd, bool OverBudget);
 
 /// <summary>One answered paid pass (docs/specs/auto-transcription.md): the ledger row of a conversation's piece, in place of a batch's.</summary>
-public sealed record NewPassUsage(long PassId, Guid ConversationId, DateTimeOffset At, string Engine, long AudioMs, int TextChars, decimal CostUsd);
+public sealed record NewPassUsage(long PassId, Guid ConversationId, DateTimeOffset At, string Engine, long AudioMs, int TextChars, decimal? CostUsd);
 
 /// <summary>A cost as <c>PerRequest + PerAudioMs × audio ms + PerTextChar × text characters</c>, in US dollars.</summary>
 public readonly record struct UsageRate(decimal PerRequest, decimal PerAudioMs, decimal PerTextChar)
@@ -18,7 +18,7 @@ public readonly record struct UsageRate(decimal PerRequest, decimal PerAudioMs, 
 }
 
 /// <summary>One engine's requests on day <paramref name="Day"/>, the index of the day in the range asked for.</summary>
-public sealed record UsageDayRow(int Day, string Engine, int Requests, long AudioMs, long TextChars, decimal CostUsd, bool Estimated, int OverBudget);
+public sealed record UsageDayRow(int Day, string Engine, int Requests, long AudioMs, long TextChars, decimal? CostUsd, bool Estimated, int OverBudget);
 
 /// <summary>A budget crossing as its webhook tells it.</summary>
 public sealed record UsageAlertRow(Guid Id, string Kind, DateTime Month, decimal BudgetUsd, decimal SpentUsd, DateTime At);
@@ -49,7 +49,7 @@ public sealed class UsageStore(NpgsqlDataSource dataSource)
             """,
             usage, transaction, cancellationToken: ct));
 
-    /// <summary>What the requests from <paramref name="from"/> on cost, estimated rows included.</summary>
+    /// <summary>What the requests from <paramref name="from"/> on cost, estimated rows included; a request of unknown cost adds nothing.</summary>
     public async Task<decimal> SpentSinceAsync(DateTimeOffset from, CancellationToken ct)
     {
         await using var connection = await dataSource.OpenConnectionAsync(ct);
@@ -96,7 +96,7 @@ public sealed class UsageStore(NpgsqlDataSource dataSource)
         var rows = await connection.QueryAsync<UsageDayRow>(new CommandDefinition(
             """
             select (d.day - 1)::int as Day, u.engine as Engine, count(*)::int as Requests, sum(u.audio_ms)::bigint as AudioMs,
-                   sum(u.text_chars)::bigint as TextChars, sum(u.cost_usd) as CostUsd, bool_or(u.estimated) as Estimated,
+                   sum(u.text_chars)::bigint as TextChars, case when bool_or(u.cost_usd is null) then null else sum(u.cost_usd) end as CostUsd, bool_or(u.estimated) as Estimated,
                    count(*) filter (where u.over_budget)::int as OverBudget
             from unnest(@starts, @ends) with ordinality as d (day_from, day_to, day)
             join transcription_usage u on u.at >= d.day_from and u.at < d.day_to
@@ -119,17 +119,17 @@ public sealed class UsageStore(NpgsqlDataSource dataSource)
     /// <summary>
     /// Adds an estimated row for every finished batch the ledger has none for: batches done before the ledger existed. Their
     /// speech is the offset map's length, their text the stored answer's, their engine <paramref name="engine"/> and their cost
-    /// by <paramref name="rate"/>, both as configured now. A batch finished since always has its row, so this runs at every
+    /// by <paramref name="rate"/>, both as configured now (a null rate, UNKNOWN, leaves the cost null). A batch finished since always has its row, so this runs at every
     /// start and finds nothing after the first. Returns how many it added.
     /// </summary>
-    public async Task<int> BackfillAsync(string engine, UsageRate rate, CancellationToken ct)
+    public async Task<int> BackfillAsync(string engine, UsageRate? rate, CancellationToken ct)
     {
         await using var connection = await dataSource.OpenConnectionAsync(ct);
         return await connection.ExecuteAsync(new CommandDefinition(
             """
             insert into transcription_usage (batch_id, conversation_id, at, engine, audio_ms, text_chars, cost_usd, estimated)
             select b.id, b.conversation_id, coalesce(b.finished_at, b.created_at), @engine, a.audio_ms, a.text_chars,
-                   round(@perRequest + @perAudioMs * a.audio_ms + @perTextChar * a.text_chars, 6), true
+                   case when @priced then round(@perRequest + @perAudioMs * a.audio_ms + @perTextChar * a.text_chars, 6) end, true
             from transcription_batches b
             cross join lateral (
                 select coalesce((b.offset_map ->> 'TotalMs')::bigint, 0) as audio_ms,
@@ -137,7 +137,7 @@ public sealed class UsageStore(NpgsqlDataSource dataSource)
             where b.status = 'done' and not exists (select 1 from transcription_usage u where u.batch_id = b.id)
             on conflict (batch_id) do nothing
             """,
-            new { engine, perRequest = rate.PerRequest, perAudioMs = rate.PerAudioMs, perTextChar = rate.PerTextChar },
+            new { engine, priced = rate is not null, perRequest = rate?.PerRequest ?? 0m, perAudioMs = rate?.PerAudioMs ?? 0m, perTextChar = rate?.PerTextChar ?? 0m },
             commandTimeout: 300, cancellationToken: ct));
     }
 }

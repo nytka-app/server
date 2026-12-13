@@ -31,6 +31,23 @@ public class UsageReportTests
     }
 
     [Fact]
+    public void A_request_with_no_price_makes_its_engine_day_month_and_forecast_unknown_never_a_partial_sum()
+    {
+        var rows = new[] { new UsageDayRow(0, "parakeet", 2, 1_000, 10, null, false, 0), new UsageDayRow(0, "soniox", 3, 2_000, 20, 0.5m, false, 0) };
+        var dates = new[] { Today.AddDays(-1), Today };
+
+        var days = UsageReport.Days(dates, rows);
+        var month = UsageReport.Month(days, Today);
+
+        Assert.Null(days[0].CostUsd);
+        Assert.Equal([null, 0.5m], days[0].Engines.Select(e => e.CostUsd));
+        Assert.Equal(0m, days[1].CostUsd);
+        Assert.Null(month.CostUsd);
+        Assert.Null(month.Forecast.CostUsd);
+        Assert.Null(month.Forecast.MeanDayUsd);
+    }
+
+    [Fact]
     public void The_forecast_adds_the_mean_of_the_last_seven_worn_days_for_each_day_left()
     {
         // 17 September to today: 1.00 a day to 10 October, then 0.50 on seven worn days among unworn ones, and 0.25 so far today.

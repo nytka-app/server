@@ -57,10 +57,18 @@ public sealed partial class RethinkHandler(
 
         var candidates = await CandidatesAsync(night, now, zone, done, ct);
         var capped = false;
+        var unpriced = false;
         var rebuilt = 0;
         foreach (var (layer, version, day) in candidates.Fresh)
         {
             var estimate = layer.CallsModel ? await layer.EstimateAsync(day, version, ct) : default;
+            if (price is null && layer.CallsModel && !unpriced)
+            {
+                // The model has no row in stt.prices: its cost is unknown, so the dollar cap cannot bind; the day cap still does.
+                unpriced = true;
+                LogUnpriced(logger);
+            }
+
             var usd = price?.TextUsd(estimate.Input, estimate.Output) ?? 0;
             if (days >= maxDays || spent + usd > maxUsd)
             {
@@ -124,6 +132,9 @@ public sealed partial class RethinkHandler(
 
         return (fresh, waiting);
     }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Re-think: the model has no price in stt.prices, so its cost is unknown and rethink.maxUsdPerNight cannot limit tonight; rethink.maxDaysPerNight still does.")]
+    private static partial void LogUnpriced(ILogger logger);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Re-think: {Queued} day(s) queued, {Left} left over, {Waiting} waiting; {Days} day(s) and {Usd} USD reserved tonight.")]
     private static partial void LogRan(ILogger logger, int queued, int left, int waiting, int days, decimal usd);
