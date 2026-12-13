@@ -11,8 +11,10 @@ public sealed class PriceCopyStore(NpgsqlDataSource dataSource)
     public async Task<PriceCopy?> GetAsync(CancellationToken ct)
     {
         await using var connection = await dataSource.OpenConnectionAsync(ct);
-        return await connection.QuerySingleOrDefaultAsync<PriceCopy>(new CommandDefinition(
+        // timestamptz is read as DateTime (Kind Utc), as everywhere else in the storage layer.
+        var row = await connection.QuerySingleOrDefaultAsync<(string Body, DateTime FetchedAt)>(new CommandDefinition(
             "select body as Body, fetched_at as FetchedAt from price_copy", cancellationToken: ct));
+        return row.Body is null ? null : new PriceCopy(row.Body, new DateTimeOffset(DateTime.SpecifyKind(row.FetchedAt, DateTimeKind.Utc)));
     }
 
     public async Task SaveAsync(string body, DateTimeOffset fetchedAt, CancellationToken ct)
