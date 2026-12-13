@@ -28,6 +28,8 @@ dotnet run --project src/Nytka.Replay -- --server http://127.0.0.1:8080 --wav sp
 docker compose up -d --build
 ```
 
+Dev builds skip the Roslyn analyzers when `DOTNET_FAST_COMPILE=1` (the devbox `dotnet` shim sets it outside CI); `DOTNET_FAST_COMPILE=0 dotnet build` runs them locally. CI always runs them.
+
 ## Architecture invariants
 
 1. **Times are capture times.** The pendant stops sending in silence and Bluetooth drops frames, so
