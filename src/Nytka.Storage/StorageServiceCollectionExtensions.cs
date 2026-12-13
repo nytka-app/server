@@ -55,6 +55,7 @@ public static class StorageServiceCollectionExtensions
         services.AddSingleton<GoldenStore>();
         services.AddSingleton<ContextRangeStore>();
         services.AddSingleton<UsageStore>();
+        services.AddSingleton<PriceCopyStore>();
         services.AddSingleton<QualityStore>();
         services.AddSingleton<InsightStore>();
         services.AddSingleton<NudgeStore>();

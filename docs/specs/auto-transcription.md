@@ -82,9 +82,8 @@ worktree (not merged), and `homelab-gitops` `stt/server.py` at `a3d150f`.
   conversation closes (`classify-speech`), from structure, YAMNet and the phone's context ranges. The wearer is
   [your-voice.md](your-voice.md)'s label rule; people and voiceprints are [people.md](people.md).
 - **The ledger (NYTKA-88, in progress).** `transcription_usage` holds one row per answered **batch**
-  (`batch_id not null`, unique), priced by `stt.prices` (`PriceTable.Default`: Soniox audio $1.50 per million tokens at
-  30,000 tokens an hour, text in and out $3.50 per million, 390 context tokens a request, 3 characters a token, fitted to
-  the real bill within one cent). `stt.monthlyBudgetUsd`, `stt.budgetWarningPercent` and `stt.budgetModel` (default
+  (`batch_id not null`, unique), priced by `stt.prices` or the shared price table (docs/specs/usage.md; no price ships
+  in the server, an engine no table names costs unknown). `stt.monthlyBudgetUsd`, `stt.budgetWarningPercent` and `stt.budgetModel` (default
   `parakeet`) switch batches to the budget model once the month's spend reaches the budget; `usage.budget.warning` and
   `usage.budget.reached` are events. Migration `0036_transcription_usage.sql`.
 - **No star.** Nytka has bookmarks (a moment) and tags, no starred conversation.
