@@ -4,7 +4,7 @@ namespace Nytka.Server.Tests.Usage;
 public static class TestPrices
 {
     public const string Json =
-        """{"soniox":{"audioTokensPerHour":30000,"audioUsdPerMillionTokens":2,"requestTokens":390,"textInUsdPerMillionTokens":4,"textCharsPerToken":3,"textOutUsdPerMillionTokens":5}}""";
+        """{"parakeet":{},"soniox":{"audioTokensPerHour":30000,"audioUsdPerMillionTokens":2,"requestTokens":390,"textInUsdPerMillionTokens":4,"textCharsPerToken":3,"textOutUsdPerMillionTokens":5}}""";
 
     /// <summary>A shared table (the <c>engines</c> of GET /v1/prices) with one synthetic engine, <c>fake-speech</c>.</summary>
     public const string Table =

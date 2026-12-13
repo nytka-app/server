@@ -105,21 +105,19 @@ public sealed class UsageLedgerTests(PostgresFixture db) : IAsyncLifetime, IClas
     [Fact]
     public async Task The_shared_table_prices_a_batch_and_its_last_copy_prices_one_when_the_source_is_down()
     {
-        var up = true;
+        var calls = 0;
         string? bearer = null;
         var handler = new StubHandler(request =>
         {
             bearer = request.Headers.Authorization?.Parameter;
-            return up
+            return calls++ == 0
                 ? new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = new StringContent(TestPrices.Table) }
                 : new HttpResponseMessage(System.Net.HttpStatusCode.ServiceUnavailable);
         });
         var server = Server(prices: null, model: "fake-speech", priceUrl: "http://prices.example/v1/prices", priceKey: "price-key", handler: handler);
 
-        await server.UploadAsync(Chunks(Guid.NewGuid(), Tone(6), Silence(3)));
-        await server.RunJobsAsync();
-        up = false;
-        await server.UploadAsync(Chunks(Guid.NewGuid(), Tone(6), Silence(3)));
+        // Two batches in one run: the first is priced from the fetched table, the second after the source went down.
+        await server.UploadAsync(Chunks(Guid.NewGuid(), Tone(6), Silence(1), Gap(150), Tone(6), Silence(3)));
         await server.RunJobsAsync();
 
         var rows = await Rows();
