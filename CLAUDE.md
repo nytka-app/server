@@ -75,3 +75,8 @@ docker compose up -d --build
 - An endpoint, variable or MCP tool that changes gets its section in `docs/reference/` or `docs/explanation/` changed in the same PR (the README only when what it does changes).
 - Conventional commits; release-please turns them into releases. Every commit uses a GitHub noreply
   address; the `.githooks` hooks and `.private-terms` stay on.
+
+## Landing
+- This repo lands directly through the workspace landing service (`ws ship`, `land = true` in the workspace `repos.toml`): no PR, no rebase turn; GitHub `main` is the saved copy the service pushes after its check (the owner's token is an admin and bypasses the `build`/`secrets` required-check ruleset on that push). Workflow files, guard and secrets-policy paths and any database migration still go as a PR (a second reader is the point). Everything under `db/migrations/` is a PR.
+- The check is the declared `fast_tier`: `dotnet build Nytka.slnx`, then `dotnet-fast.py --skip-docker --narrow 40` (the audio tests and the non-Docker server classes of the changed files; the service has no Docker, so the Postgres-backed server tests run on GitHub: `ci.yml` fires on the push to `main`).
+- A landing fires what a PR merge did: `ci.yml` and `release.yml` (release-please opens or updates the release PR; merging that PR tags and builds the image). Landing never cuts a release by itself.
