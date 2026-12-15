@@ -143,6 +143,7 @@ app.MapWebRecorder();
 var api = app.MapGroup("/api/v1").RequireNytkaAuth();
 api.MapInfo();
 api.MapChunks();
+api.MapPhoneSegments();
 api.MapConversations();
 api.MapAudio();
 api.MapStatus();

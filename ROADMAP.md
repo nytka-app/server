@@ -53,6 +53,9 @@ show yet.
   It imports transcript files (SRT, VTT, TXT) and audio files as well as Omi's export.
 - ✅ **Fits your other tools** (server side). An iCal feed of events and due tasks
   (`/api/v1/calendar.ics`), and a Markdown export for an Obsidian vault.
+- ✅ **Phone text for a phone without a pendant** (server only). `POST /api/v1/segments` takes text the phone
+  transcribed itself and merges it into conversations by capture time with pendant audio; deleting a conversation
+  removes it. The app side is not built ([spec](docs/specs/phone-recorder.md)).
 - ✅ **The app in Ukrainian**, and an optional chime that tells people nearby you are recording.
 
 ## Stage 1 — It replaces Omi for its maintainer
