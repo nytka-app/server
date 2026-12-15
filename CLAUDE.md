@@ -79,6 +79,10 @@ Dev builds skip the Roslyn analyzers when `DOTNET_FAST_COMPILE=1` (the devbox `d
   option needs its variable in `.env.example` (commented out) and in `docker-compose.yml` (empty
   default), or Compose never passes it on and the app cannot edit it.
 - An endpoint, variable or MCP tool that changes gets its section in `docs/reference/` or `docs/explanation/` changed in the same PR (the README only when what it does changes).
+- A squawk ignore comment must be the line directly above its statement; an explaining comment between them leaves the finding live. Put the reason above the ignore line.
+- A test that needs a conversation to close (`ProcessSessionHandler`) must make the session idle first: `server.Time.Advance(61 s)`, `Get<Scheduler>().TickAsync(default)`, `RunJobsAsync()`; a session closes 60 s after its last chunk was received, not on the first run.
+- A test on decoded audio from a native codec (liblc3) allows one sample of difference: its floating point may round the other way on another CPU.
+- A release PR (bot-authored, only `CHANGELOG.md` and the manifest) has its `ci` and `dependabot-automerge` runs held as `action_required`: approve them with `gh api -X POST repos/nytka-app/server/actions/runs/<id>/approve`, then merge it by REST (`gh api -X PUT .../pulls/<n>/merge -f merge_method=squash`).
 - Conventional commits; release-please turns them into releases. Every commit uses a GitHub noreply
   address; the `.githooks` hooks and `.private-terms` stay on.
 
