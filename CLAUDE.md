@@ -26,6 +26,7 @@ NYTKA_REQUIRE_SPEAKER_MODEL=1 dotnet test   # as CI runs it: a missing speaker m
 dotnet run --project src/Nytka.Server    # needs ConnectionStrings__Postgres, Nytka__AdminToken, Nytka__Stt__Url
 dotnet run --project src/Nytka.Replay -- --server http://127.0.0.1:8080 --wav speech.wav
 docker compose up -d --build
+agent-checks check        # fast diff checks (https://github.com/Egoushka/agent-checks); also runs in .githooks/pre-commit when installed
 ```
 
 Dev builds skip the Roslyn analyzers when `DOTNET_FAST_COMPILE=1` (the devbox `dotnet` shim sets it outside CI); `DOTNET_FAST_COMPILE=0 dotnet build` runs them locally. CI always runs them.

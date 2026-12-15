@@ -3,6 +3,7 @@
 #    once put a work address on every commit of a private predecessor of these repos.
 # 2. Denylist: blocks the commit if any staged file matches a term in .private-terms.
 # 3. Secret scan: gitleaks over the staged changes.
+# 4. agent-checks over the staged diff: https://github.com/Egoushka/agent-checks.
 # .private-terms is gitignored: one extended regex per line, case-insensitive, # for comments.
 set -eu
 
@@ -50,3 +51,9 @@ gitleaks git --staged --redact --no-banner -v >/dev/null || {
   echo "pre-commit: gitleaks found a secret in staged changes (rerun: gitleaks git --staged -v)." >&2
   exit 1
 }
+
+if ! command -v agent-checks >/dev/null 2>&1; then
+  echo "pre-commit: agent-checks is not installed (https://github.com/Egoushka/agent-checks)." >&2
+  exit 1
+fi
+agent-checks check --staged

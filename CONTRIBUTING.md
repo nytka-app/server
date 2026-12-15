@@ -5,7 +5,8 @@ can agree on the approach; `docs/vision.md` says what Nytka is and is not.
 
 ## Set up
 
-You need the .NET 10 SDK, a running Docker daemon and [gitleaks](https://github.com/gitleaks/gitleaks).
+You need the .NET 10 SDK, a running Docker daemon, [gitleaks](https://github.com/gitleaks/gitleaks) and
+[agent-checks](https://github.com/Egoushka/agent-checks).
 
 ```bash
 git config core.hooksPath .githooks
@@ -14,7 +15,8 @@ dotnet test
 ```
 
 The hooks refuse commits whose author or committer is not a GitHub noreply address, scan staged
-files and messages for the terms in `.private-terms`, and run gitleaks.
+files and messages for the terms in `.private-terms`, run gitleaks, and run `agent-checks check
+--staged` (fast diff checks whose failure messages say what to fix; `agent-checks rules` lists them).
 
 ## Rules
 
