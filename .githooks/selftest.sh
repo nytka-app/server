@@ -32,5 +32,10 @@ echo fine > ok.txt
 git add ok.txt
 expect block "term in the commit message" git commit -q -m "deploy to secret-host.example"
 expect block "non-noreply email" git -c user.email=me@example.com commit -q -m "add ok"
+printf '<<<<<<< HEAD\nfoo\n=======\nbar\n>>>>>>> branch\n' > conflict.txt
+git add conflict.txt
+expect block "agent-checks finding (merge conflict marker)" git commit -q -m "add"
+git rm -q --cached conflict.txt
+rm conflict.txt
 printf '(unclosed\n' >> .private-terms
 expect block "malformed pattern" git commit -q -m "add ok"

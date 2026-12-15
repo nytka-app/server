@@ -1,7 +1,9 @@
+<!-- readme:header:start -->
 <p>
   <a href="https://github.com/nytka-app/server/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/nytka-app/server/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="last commit" src="https://img.shields.io/github/last-commit/nytka-app/server?label=last%20change">
 </p>
+<!-- readme:header:end -->
 
 # Nytka server
 
