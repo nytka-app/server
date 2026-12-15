@@ -1,12 +1,9 @@
 name: ci
 
 on:
-  # Release PRs touch only these two files. github-actions[bot] opens them, so the approval policy for
-  # outside contributors holds their runs until they expire as failures; main runs CI after the merge.
+  # A release PR touches only CHANGELOG.md and the manifest, and main runs the tests after the merge, so the test
+  # job skips on its branch. The workflow still runs, because the ruleset requires `build` and `secrets` to report.
   pull_request:
-    paths-ignore:
-      - CHANGELOG.md
-      - .release-please-manifest.json
   push:
     branches: [main]
 
@@ -19,6 +16,7 @@ jobs:
   # everything the others do not list, so a new test folder runs without a change here.
   test:
     name: test (shard ${{ matrix.shard }})
+    if: ${{ !startsWith(github.head_ref, 'release-please--') }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -62,7 +60,7 @@ jobs:
     if: ${{ always() }}
     runs-on: ubuntu-latest
     steps:
-      - run: test "${{ needs.test.result }}" = success
+      - run: test "${{ needs.test.result }}" = success || test "${{ needs.test.result }}" = skipped
 
   secrets:
     runs-on: ubuntu-latest
