@@ -103,6 +103,7 @@ show yet.
   transcript files, SRT, VTT and TXT, already import). Limitless sends Opus like Omi, so the server's
   audio path does not change once the app hands it 20 ms frames. Plan: [docs/specs/multi-device.md](docs/specs/multi-device.md).
   - Done when: a Limitless pendant runs a day with no Limitless app, and a Limitless export imports.
+  - Server side of the Friend pendant (LC3, codec 40): decoded, played back and cut into clips as Opus. Built; not run against a real pendant.
   - Why now: Limitless stopped selling its pendant on 5 December 2025 and supports existing pendants
     throughout 2026.
 - · **1.0.** The milestones above are done, donations are open, and Nytka is announced on Hacker

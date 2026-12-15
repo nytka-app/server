@@ -1,3 +1,4 @@
+using Nytka.Audio.Frames;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -167,7 +168,7 @@ public sealed class FileImportTests(PostgresFixture db) : IAsyncLifetime, IClass
     public async Task Wav_import_stores_chunks_and_queues_processing()
     {
         var response = await Admin.PostAsync(
-            "/api/v1/import/audio?startedAt=2026-03-01T09:00:00Z", WavBody(Tone(Timeline.SamplesPerFrame * 5)));
+            "/api/v1/import/audio?startedAt=2026-03-01T09:00:00Z", WavBody(Tone(Codecs.Opus.SamplesPerFrame * 5)));
 
         Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
@@ -179,7 +180,7 @@ public sealed class FileImportTests(PostgresFixture db) : IAsyncLifetime, IClass
     [Fact]
     public async Task Ogg_opus_import_is_accepted()
     {
-        var frames = AudioImportBuilder.Encode(Tone(Timeline.SamplesPerFrame * 5), new DateTimeOffset(2026, 3, 1, 9, 0, 0, TimeSpan.Zero));
+        var frames = AudioImportBuilder.Encode(Tone(Codecs.Opus.SamplesPerFrame * 5), new DateTimeOffset(2026, 3, 1, 9, 0, 0, TimeSpan.Zero));
         var ogg = OggOpusWriter.Write([.. frames.Select(f => f.Payload)], serial: 1);
         var content = new ByteArrayContent(ogg);
         content.Headers.ContentType = new MediaTypeHeaderValue("audio/ogg");
@@ -196,7 +197,7 @@ public sealed class FileImportTests(PostgresFixture db) : IAsyncLifetime, IClass
     public async Task A_start_time_outside_the_chunk_range_is_rejected_for_audio_import_and_nothing_is_written(string startedAt)
     {
         var response = await Admin.PostAsync(
-            $"/api/v1/import/audio?startedAt={Uri.EscapeDataString(startedAt)}", WavBody(Tone(Timeline.SamplesPerFrame * 5)));
+            $"/api/v1/import/audio?startedAt={Uri.EscapeDataString(startedAt)}", WavBody(Tone(Codecs.Opus.SamplesPerFrame * 5)));
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal(0, await Count("select count(*) from audio_chunks"));

@@ -10,7 +10,7 @@ public class BatchAudioTests
     [Fact]
     public void Builds_speech_audio_across_a_gap()
     {
-        var silence = new OpusFrameEncoder().Encode(new short[Timeline.SamplesPerFrame]);
+        var silence = new OpusFrameEncoder().Encode(new short[Codecs.Opus.SamplesPerFrame]);
         // One second from t = 0, then one second from t = 5 s.
         var frames = Enumerable.Range(0, 50).Select(i => new Frame((uint)i, i * 20L, silence))
             .Concat(Enumerable.Range(0, 50).Select(i => new Frame((uint)(50 + i), 5_000 + i * 20L, silence)))

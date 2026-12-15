@@ -1,5 +1,6 @@
 using Concentus;
 using Concentus.Enums;
+using Nytka.Audio.Frames;
 
 namespace Nytka.Audio.Decoding;
 
@@ -18,13 +19,13 @@ public sealed class OpusFrameEncoder
 
     public byte[] Encode(ReadOnlySpan<short> pcm)
     {
-        if (pcm.Length != Timeline.SamplesPerFrame)
+        if (pcm.Length != Codecs.Opus.SamplesPerFrame)
         {
-            throw new ArgumentException($"A frame is {Timeline.SamplesPerFrame} samples; got {pcm.Length}.", nameof(pcm));
+            throw new ArgumentException($"A frame is {Codecs.Opus.SamplesPerFrame} samples; got {pcm.Length}.", nameof(pcm));
         }
 
         var buffer = new byte[MaxPacketBytes];
-        var length = _encoder.Encode(pcm, Timeline.SamplesPerFrame, buffer, buffer.Length);
+        var length = _encoder.Encode(pcm, Codecs.Opus.SamplesPerFrame, buffer, buffer.Length);
         return buffer[..length];
     }
 }

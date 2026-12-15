@@ -161,7 +161,7 @@ public sealed class TranscribeConversationHandler(
         foreach (var batch in uncovered)
         {
             var batchBodies = await passes.SpeechBodiesAsync([batch.Id], ct);
-            var length = TimeSpan.FromMilliseconds(batchBodies.Sum(b => FrameCount(b)) * Frame.DurationMs);
+            var length = TimeSpan.FromMilliseconds(batchBodies.Sum(b => AudioMs(b)));
             if (chosen.Count > 0 && total + length > limit)
             {
                 break;
@@ -269,11 +269,11 @@ public sealed class TranscribeConversationHandler(
         return frames.Count == 0 ? null : PassAudio.Cut(Timeline.Decode(frames), PassAudio.StretchesFromJson(pass.Stretches));
     }
 
-    private static int FrameCount(byte[] body)
+    private static int AudioMs(byte[] body)
     {
         try
         {
-            return ChunkFormat.Read(body).Frames.Count;
+            return ChunkFormat.Read(body).Frames.Sum(f => f.DurationMs);
         }
         catch (ChunkFormatException)
         {

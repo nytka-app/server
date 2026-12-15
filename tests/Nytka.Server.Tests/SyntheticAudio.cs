@@ -39,9 +39,9 @@ public static class SyntheticAudio
                 continue;
             }
 
-            for (var i = 0; i < (int)Math.Round(part.Seconds * 1000 / Frame.DurationMs); i++)
+            for (var i = 0; i < (int)Math.Round(part.Seconds * 1000 / Codecs.Opus.FrameMs); i++)
             {
-                var pcm = new short[Timeline.SamplesPerFrame];
+                var pcm = new short[Codecs.Opus.SamplesPerFrame];
                 if (part.Tone)
                 {
                     for (var s = 0; s < pcm.Length; s++, phase++)
@@ -51,7 +51,7 @@ public static class SyntheticAudio
                 }
 
                 frames.Add(new Frame((uint)frames.Count, captureMs, encoder.Encode(pcm)));
-                captureMs += Frame.DurationMs;
+                captureMs += Codecs.Opus.FrameMs;
             }
         }
 

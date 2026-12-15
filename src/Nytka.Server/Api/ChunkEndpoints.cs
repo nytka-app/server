@@ -51,6 +51,8 @@ public static class ChunkEndpoints
                 return Results.Accepted(value: response);
             case StoreOutcome.Duplicate:
                 return Results.Ok(response);
+            case StoreOutcome.CodecMismatch:
+                return Results.Problem(statusCode: StatusCodes.Status400BadRequest, title: "A capture session uses one codec.");
             default:
                 return Results.Problem(
                     statusCode: StatusCodes.Status409Conflict, title: "The chunk overlaps frames the server already holds.");

@@ -24,19 +24,19 @@ public sealed record PassAudio(byte[] Wav, OffsetMap Map, IReadOnlyList<PassStre
     public static IReadOnlyList<PassStretch> StretchesOf(Timeline timeline)
     {
         var stretches = new List<PassStretch>();
-        var frames = timeline.Samples.Length / Timeline.SamplesPerFrame;
+        var frames = timeline.Samples.Length / timeline.SamplesPerFrame;
         var from = 0L;
         var previous = 0L;
         for (var i = 0; i < frames; i++)
         {
-            var start = timeline.CaptureMsAt(i * Timeline.SamplesPerFrame);
+            var start = timeline.CaptureMsAt(i * timeline.SamplesPerFrame);
             if (i == 0)
             {
                 from = start;
             }
-            else if (start != previous + Frame.DurationMs)
+            else if (start != previous + timeline.FrameMs)
             {
-                stretches.Add(new PassStretch(from, previous + Frame.DurationMs));
+                stretches.Add(new PassStretch(from, previous + timeline.FrameMs));
                 from = start;
             }
 
@@ -45,7 +45,7 @@ public sealed record PassAudio(byte[] Wav, OffsetMap Map, IReadOnlyList<PassStre
 
         if (frames > 0)
         {
-            stretches.Add(new PassStretch(from, previous + Frame.DurationMs));
+            stretches.Add(new PassStretch(from, previous + timeline.FrameMs));
         }
 
         return stretches;

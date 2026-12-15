@@ -1,3 +1,13 @@
+# liblc3, the decoder for codec 40 (the Friend pendant), built from a pinned tag by scripts/fetch-liblc3.sh. Its own
+# stage, on the target platform with no --platform, so the library matches the runtime image and the compiler and git
+# stay out of it; only the 423 KB library moves on. A build without it still runs: the server then refuses codec 40.
+FROM ubuntu:24.04 AS lc3
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates git gcc libc6-dev \
+    && rm -rf /var/lib/apt/lists/*
+COPY scripts/fetch-liblc3.sh /scripts/
+RUN /scripts/fetch-liblc3.sh /out
+
 # --platform=$BUILDPLATFORM pins the SDK to the machine doing the building, and TARGETARCH drives
 # what it emits. Without it, a multi-arch buildx build runs the whole SDK under QEMU for the
 # foreign architecture, and a plain build silently matches the builder's architecture.
@@ -47,6 +57,8 @@ RUN apt-get update \
 # The runtime image ships a non-root `app` user (uid 1654).
 USER app
 COPY --from=build --chown=app:app /app .
+# Where Lc3FrameDecoder looks: Native/ beside the binaries.
+COPY --from=lc3 --chown=app:app /out/liblc3.so Native/liblc3.so
 
 ENV ASPNETCORE_HTTP_PORTS=8080 \
     DOTNET_EnableDiagnostics=0

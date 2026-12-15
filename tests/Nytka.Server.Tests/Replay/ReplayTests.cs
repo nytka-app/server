@@ -35,12 +35,12 @@ public sealed class ReplayTests(PostgresFixture db) : IAsyncLifetime, IClassFixt
     {
         var session = Guid.NewGuid();
 
-        var chunks = ReplayChunker.Build(new short[1550 * Timeline.SamplesPerFrame + 100], session, startMs: 1_000);
+        var chunks = ReplayChunker.Build(new short[1550 * Codecs.Opus.SamplesPerFrame + 100], session, startMs: 1_000);
 
         Assert.Equal([1500, 51], chunks.Select(c => c.Frames.Count));
         Assert.Equal(1500u, chunks[1].FirstSeq);
-        Assert.Equal(1_000 + 1500 * Frame.DurationMs, chunks[1].BaseTimeMs);
-        Assert.Equal(1_000 + 1550 * Frame.DurationMs, chunks[1].Frames[^1].CapturedAtMs);
+        Assert.Equal(1_000 + 1500 * Codecs.Opus.FrameMs, chunks[1].BaseTimeMs);
+        Assert.Equal(1_000 + 1550 * Codecs.Opus.FrameMs, chunks[1].Frames[^1].CapturedAtMs);
         Assert.All(chunks, c => Assert.Equal(session, c.Session));
         Assert.All(chunks, c => ChunkFormat.Write(c)); // every chunk fits the wire format
     }
@@ -48,7 +48,7 @@ public sealed class ReplayTests(PostgresFixture db) : IAsyncLifetime, IClassFixt
     [Fact]
     public void Chunk_files_split_back_into_chunks()
     {
-        var chunks = ReplayChunker.Build(new short[1550 * Timeline.SamplesPerFrame], Guid.NewGuid(), startMs: 0);
+        var chunks = ReplayChunker.Build(new short[1550 * Codecs.Opus.SamplesPerFrame], Guid.NewGuid(), startMs: 0);
         var file = chunks.SelectMany(ChunkFormat.Write).ToArray();
 
         var read = ReplayChunker.ReadAll(file);

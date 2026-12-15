@@ -9,6 +9,9 @@ public enum StoreOutcome
     Stored,
     Duplicate,
     Overlap,
+
+    /// <summary>The session already holds chunks of another codec.</summary>
+    CodecMismatch,
 }
 
 /// <summary>
@@ -24,7 +27,12 @@ public sealed record PendingChunk(long FirstSeq, int FrameCount, DateTime Receiv
 public sealed record PendingSession(Guid Id, bool Late);
 
 /// <summary>What a chunk row keeps once its audio is processed: where its frames sit in the session and in time.</summary>
-public sealed record ChunkSpan(Guid Session, long FirstSeq, int FrameCount, DateTime BaseTime, DateTime LastTime);
+public sealed record ChunkSpan(
+    Guid Session, long FirstSeq, int FrameCount, DateTime BaseTime, DateTime LastTime, short Codec = ChunkFormat.OpusFs320)
+{
+    /// <summary>Seconds one frame of this chunk covers.</summary>
+    public double FrameS => (Codecs.Find((byte)Codec) ?? Codecs.Opus).FrameMs / 1000.0;
+}
 
 public sealed record PendingSummary(long PendingChunks, DateTime? OldestPendingAt);
 
@@ -68,14 +76,20 @@ public sealed class ChunkStore(NpgsqlDataSource dataSource)
             return StoreOutcome.Overlap;
         }
 
-        await connection.ExecuteAsync(new CommandDefinition(
+        // A session holds one codec: the first chunk sets it, a later one must match (the app never mixes; this guards bugs).
+        var codec = await connection.ExecuteScalarAsync<short>(new CommandDefinition(
             """
-            insert into capture_sessions (id, started_at, last_received_at)
-            values (@session, @startedAt, @receivedAt)
+            insert into capture_sessions (id, started_at, last_received_at, codec)
+            values (@session, @startedAt, @receivedAt, @codec)
             on conflict (id) do update set last_received_at = excluded.last_received_at
+            returning codec
             """,
-            new { session = chunk.Session, startedAt = DateTimeOffset.FromUnixTimeMilliseconds(chunk.BaseTimeMs), receivedAt },
+            new { session = chunk.Session, startedAt = DateTimeOffset.FromUnixTimeMilliseconds(chunk.BaseTimeMs), receivedAt, codec = (short)chunk.Codec },
             transaction, cancellationToken: ct));
+        if (codec != chunk.Codec)
+        {
+            return StoreOutcome.CodecMismatch;
+        }
 
         await connection.ExecuteAsync(new CommandDefinition(
             """
@@ -241,11 +255,13 @@ public sealed class ChunkStore(NpgsqlDataSource dataSource)
         await using var connection = await dataSource.OpenConnectionAsync(ct);
         var rows = await connection.QueryAsync<ChunkSpan>(new CommandDefinition(
             """
-            select session_id as Session, first_seq as FirstSeq, frame_count as FrameCount, base_time as BaseTime, last_time as LastTime
-            from audio_chunks
-            where session_id = any(@sessions)
-               or session_id in (select session_id from audio_chunks where last_time >= @from and base_time < @to)
-            order by session_id, first_seq
+            select c.session_id as Session, c.first_seq as FirstSeq, c.frame_count as FrameCount, c.base_time as BaseTime,
+                   c.last_time as LastTime, s.codec as Codec
+            from audio_chunks c
+            join capture_sessions s on s.id = c.session_id
+            where c.session_id = any(@sessions)
+               or c.session_id in (select session_id from audio_chunks where last_time >= @from and base_time < @to)
+            order by c.session_id, c.first_seq
             """,
             new { from, to, sessions = sessions.ToArray() }, cancellationToken: ct));
         return rows.ToList();
