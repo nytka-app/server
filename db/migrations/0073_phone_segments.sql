@@ -4,7 +4,10 @@
 set local lock_timeout = '5s';
 
 -- A conversation created by the phone endpoint has source 'phone'; AssignAsync merges 'nytka' and 'phone' by time.
+-- squawk-ignore ban-drop-constraint
+-- The check is replaced by a wider one in the next statement; the table is small and the migration runs in one transaction.
 alter table conversations drop constraint conversations_source_check;
+-- squawk-ignore constraint-missing-not-valid
 alter table conversations add constraint conversations_source_check check (source in ('nytka', 'omi', 'import', 'phone'));
 
 create table phone_segments (
@@ -16,4 +19,5 @@ create table phone_segments (
     received_at timestamptz not null
 );
 
+-- squawk-ignore require-concurrent-index-creation
 create index phone_segments_session on phone_segments (session_id);
