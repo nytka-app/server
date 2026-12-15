@@ -69,7 +69,7 @@ public sealed class ImportStore(NpgsqlDataSource dataSource)
             if (!importOverlapping && await connection.ExecuteScalarAsync<bool>(new CommandDefinition(
                     """
                     select exists (select 1 from conversations
-                                   where source = 'nytka' and started_at < @EndedAt and ended_at > @StartedAt)
+                                   where source in ('nytka', 'phone') and started_at < @EndedAt and ended_at > @StartedAt)
                     """,
                     new { conversation.StartedAt, conversation.EndedAt }, transaction, cancellationToken: ct)))
             {

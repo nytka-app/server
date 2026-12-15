@@ -8,7 +8,7 @@ checked.
 
 Verified against `main` at `4308849` on 2026-11-18.
 
-Status: proposed. Nothing is built. Every number marked "starting value" is a first guess to be replaced
+Status: server side built (#352 to #355: `POST /api/v1/segments`, merging into conversations, deletion through `phone_segments`, the `phone-segments` info flag; migration `0073`). The Android side and the accuracy measurement are not built. Every number marked "starting value" is a first guess to be replaced
 by the first measurement, not a finding.
 
 ## Done when
@@ -108,7 +108,7 @@ no log line, no error message and no exception carries it (invariant 5).
 
 ### Storage
 
-One migration (the next free number when #354 is built; `0071` at the time of writing):
+One migration (the next free number when #354 is built; `0073` as built):
 
 - `phone_segments`: `id uuid` primary key (the client's), `session_id uuid` references `capture_sessions`
   on delete cascade, `segment_id bigint` unique references `segments` on delete cascade, `engine text`,

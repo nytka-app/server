@@ -53,6 +53,7 @@ public static class InfoEndpoints
     /// "today": <c>GET /api/v1/today</c> and <c>GET /api/v1/timeline</c> exist, items carry <c>evidence</c>, and tasks, memories and notes take your <c>salience</c> mark.
     /// "events": <c>GET /api/v1/events</c> and the MCP tool <c>list_events</c> exist, a day's derived structure (docs/explanation/features.md#day-events).
     /// "semantic-search": an embeddings endpoint is set and its vectors are ready, so search and Ask also match by meaning (NYTKA-66).
+    /// "phone-segments": <c>POST /api/v1/segments</c> exists, the app may send text it transcribed on the phone (docs/specs/phone-recorder.md).
     /// "insights": <c>GET /api/v1/insights</c> exists, the "Over time" baselines and unlock progress (NYTKA-147).
     /// "nudges": <c>GET /api/v1/nudges</c> exists, what the app shows as notifications (NYTKA-148).
     /// </summary>
@@ -81,6 +82,7 @@ public static class InfoEndpoints
         features.Add("transcript-upgrade");
         features.Add("summary-templates");
         features.Add("quality");
+        features.Add("phone-segments");
         features.Add("labeling");
         features.Add("topics");
         features.Add("rollups");

@@ -116,12 +116,13 @@ public sealed class ConversationStore(NpgsqlDataSource dataSource)
     /// the batch starts (or overlaps it) or starts less than <paramref name="gap"/> after it ends.
     /// When several qualify (stored audio that arrives late can bridge two of them) the one that
     /// starts first survives: it takes the others' rows, covers all their times and the batch, and
-    /// opens. With none, a new conversation opens. Imported conversations (<c>source</c> other than
-    /// <c>nytka</c>) never match. Runs inside the caller's transaction.
+    /// opens. With none, a new conversation opens, with <paramref name="source"/> (<c>nytka</c> for a pendant's
+    /// audio, <c>phone</c> for text from the phone). Conversations captured here (<c>nytka</c> and <c>phone</c>) match
+    /// each other by time; imported ones never match. Runs inside the caller's transaction.
     /// </summary>
     public async Task<Assignment> AssignAsync(
         NpgsqlConnection connection, NpgsqlTransaction transaction, DateTimeOffset batchStart, DateTimeOffset batchEnd,
-        TimeSpan gap, DateTimeOffset now, CancellationToken ct)
+        TimeSpan gap, DateTimeOffset now, CancellationToken ct, string source = "nytka")
     {
         await connection.ExecuteAsync(new CommandDefinition(
             "select pg_advisory_xact_lock(@key)", new { key = AssignLock }, transaction, cancellationToken: ct));
@@ -129,7 +130,7 @@ public sealed class ConversationStore(NpgsqlDataSource dataSource)
         var matches = (await connection.QueryAsync<Guid>(new CommandDefinition(
             """
             select id from conversations
-            where source = 'nytka' and ended_at > @from and started_at < @to
+            where source in ('nytka', 'phone') and ended_at > @from and started_at < @to
             order by started_at, id
             """,
             new { from = batchStart - gap, to = batchEnd + gap }, transaction, cancellationToken: ct))).ToList();
@@ -139,10 +140,10 @@ public sealed class ConversationStore(NpgsqlDataSource dataSource)
             var created = Guid.CreateVersion7(now);
             await connection.ExecuteAsync(new CommandDefinition(
                 """
-                insert into conversations (id, started_at, ended_at, status, created_at, updated_at)
-                values (@created, @batchStart, @batchEnd, 'open', @now, @now)
+                insert into conversations (id, started_at, ended_at, status, source, created_at, updated_at)
+                values (@created, @batchStart, @batchEnd, 'open', @source, @now, @now)
                 """,
-                new { created, batchStart, batchEnd, now }, transaction, cancellationToken: ct));
+                new { created, batchStart, batchEnd, source, now }, transaction, cancellationToken: ct));
             return new Assignment(created, false);
         }
 
