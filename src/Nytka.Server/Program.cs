@@ -33,6 +33,7 @@ using Nytka.Server.Tracks;
 using Nytka.Server.Transcription;
 using Nytka.Server.Usage;
 using Nytka.Server.Voice;
+using Nytka.Server.WebRecorder;
 using Nytka.Server.Webhooks;
 using Nytka.Storage;
 using Serilog;
@@ -137,6 +138,7 @@ app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseNytkaAuth();
 app.MapHealth();
+app.MapWebRecorder();
 
 var api = app.MapGroup("/api/v1").RequireNytkaAuth();
 api.MapInfo();

@@ -127,7 +127,7 @@ The order inside this stage is not fixed yet.
   server's audio path does not change; Omi's connectors read neither one's stored audio, so the README says
   what is lost while the phone is away. Bee is left out while its firmware encrypts audio. Plan:
   [docs/specs/multi-device.md](docs/specs/multi-device.md).
-- · **More screens.** A web client first; desktop and iOS when someone builds them.
+- · **More screens.** A browser recorder is served at `/record/` ([how to](docs/how-to/web-recorder.md)); a web client to read conversations, desktop and iOS apps when someone builds them.
 
 ## Stage 4 — Someone else can run it for you (decided after 1.0)
 
