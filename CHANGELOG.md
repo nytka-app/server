@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.37.1](https://github.com/nytka-app/server/compare/v0.37.0...v0.37.1) (2026-12-15)
+
+
+### Features
+
+* accept text segments transcribed on the phone ([#352](https://github.com/nytka-app/server/issues/352)-[#355](https://github.com/nytka-app/server/issues/355)) ([#383](https://github.com/nytka-app/server/issues/383)) ([4dbe810](https://github.com/nytka-app/server/commit/4dbe8104dc833f9584e1e015bff9efcb2e35d054))
+* **audio:** decode LC3 (codec 40) for the Friend pendant ([#380](https://github.com/nytka-app/server/issues/380)) ([5ee9ca0](https://github.com/nytka-app/server/commit/5ee9ca041bb685db0fdc91727272e6d69a98dc6f))
+* browser recorder page at /record/ ([#266](https://github.com/nytka-app/server/issues/266), first slice) ([#381](https://github.com/nytka-app/server/issues/381)) ([c252a58](https://github.com/nytka-app/server/commit/c252a58dff66cdc57214b9cac5e05576510dd483))
+
+
+### Bug Fixes
+
+* **docs:** sourced comparison and impersonal status in the README ([#379](https://github.com/nytka-app/server/issues/379)) ([b0f5ba6](https://github.com/nytka-app/server/commit/b0f5ba6556095450aafd32c9f6480a562510c7e1))
+
 ## [0.37.0](https://github.com/nytka-app/server/compare/v0.36.10...v0.37.0) (2026-12-15)
 
 
