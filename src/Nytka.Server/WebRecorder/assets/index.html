@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#0f766e">
+  <title>Nytka recorder</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <main>
+    <h1>Nytka recorder</h1>
+    <p id="insecure" class="notice" hidden></p>
+
+    <form id="signin" hidden>
+      <p>Sign in with a named token of scope <code>admin</code> from the server's token list.</p>
+      <label for="token">Token</label>
+      <input id="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+      <button type="submit">Sign in</button>
+      <p id="signin-error" class="notice" role="alert"></p>
+    </form>
+
+    <section id="record" hidden>
+      <button id="toggle" type="button" data-state="idle">Start recording</button>
+      <meter id="meter" min="0" max="1" value="0" aria-label="Input level"></meter>
+      <p id="error" class="notice" role="alert"></p>
+      <dl>
+        <dt>Link</dt><dd id="link">Connected.</dd>
+        <dt>Queued</dt><dd id="queued">0</dd>
+        <dt>Sent</dt><dd id="sent">0</dd>
+        <dt>Rejected</dt><dd id="rejected">0</dd>
+        <dt>Encoder</dt><dd id="encoder"></dd>
+        <dt>Sending as</dt><dd id="mode">-</dd>
+      </dl>
+      <p class="hint">Keep this page open and the screen on: a browser stops the microphone when the page goes to the background.</p>
+      <button id="signout" type="button" class="link">Sign out</button>
+    </section>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

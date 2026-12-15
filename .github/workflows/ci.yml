@@ -49,6 +49,10 @@ jobs:
           NYTKA_REQUIRE_SPEAKER_MODEL: "1"
           NYTKA_REQUIRE_AUDIO_TAGGER: "1"
           NYTKA_REQUIRE_LC3: "1"
+      # The browser recorder's encoder, resampler, gate and queue run in Node, which the runner already has.
+      - name: Web recorder tests
+        if: matrix.shard == 4
+        run: node --test --test-concurrency=1 tests/web-recorder/*.test.mjs
       # The audio tests need no Docker and take seconds: one shard runs them.
       - name: Audio tests
         if: matrix.shard == 4

@@ -126,7 +126,7 @@ crash repeats work and never loses or duplicates it. [Architecture](docs/guide/a
 
 | | Value | Source |
 |---|---|---|
-| HTTP API routes | 121 | rows of the table in [API](docs/reference/api.md#api) |
+| HTTP API routes | 122 | rows of the table in [API](docs/reference/api.md#api) |
 | MCP tools | 22 (19 read, 3 write) | [MCP](docs/reference/api.md#mcp) |
 | Database migrations | 66 | `db/migrations/` |
 | Test methods | 1,904 | `[Fact]` and `[Theory]` in `tests/` |
@@ -139,6 +139,7 @@ crash repeats work and never loses or duplicates it. [Architecture](docs/guide/a
 - [HTTP API, webhooks and MCP](docs/reference/api.md): every route, webhook events and signing, the MCP tools
 - [What Nytka does with a conversation](docs/explanation/features.md): your voice, people, tags, speech kinds,
   review, tasks, memories, export, digests, calendar, search, Ask
+- [Record from a browser](docs/how-to/web-recorder.md): the `/record/` page, any browser as a recorder, installable, with an offline queue
 - [Run and maintain the server](docs/how-to/operations.md): what it stores, upgrading, offline sync, the no-loss
   wear test, testing without a pendant, building from source
 - [Guide](docs/guide/index.md): the short guide the site publishes · [Vision](docs/vision.md) · specs per version in
