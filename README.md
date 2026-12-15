@@ -1,8 +1,5 @@
 <!-- readme:header:start -->
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Egoushka/Egoushka/main/assets/card-server-dark.svg"><img alt="nytka-server" src="https://raw.githubusercontent.com/Egoushka/Egoushka/main/assets/card-server-light.svg" width="100%"></picture>
-
 <p>
-  <img alt="status: Parked" src="https://img.shields.io/badge/status-Parked-d4a72c">
   <a href="https://github.com/nytka-app/server/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/nytka-app/server/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="last commit" src="https://img.shields.io/github/last-commit/nytka-app/server?label=last%20change">
 </p>
@@ -10,12 +7,16 @@
 
 # Nytka server
 
-> Self-hosted server for the Omi AI necklace: transcribes, summarizes and searches your recordings on a machine you run.
+Self-hosted server for the [Omi](https://github.com/BasedHardware/omi) AI pendant: drops silence from the audio it
+receives, sends the speech to a transcription endpoint you choose, and turns the result into searchable
+conversations, summaries, tasks and memories, served over an HTTP API, webhooks and MCP.
 
 Docs: <https://hrabovskyi.online/projects/nytka/docs/>
 
 <!-- readme:status:start -->
-**Parked**. It works; I am not changing it now and may come back.
+**Active, pre-1.0** (latest release [v0.36.10](https://github.com/nytka-app/server/releases), 2026-11-30). It runs
+the maintainer's own pendant daily; what works, what is partial and what is not built yet is tracked on the
+[status page](docs/guide/status.md).
 <!-- readme:status:end -->
 
 ```mermaid
@@ -32,15 +33,16 @@ flowchart LR
 
 ## Why
 
-Omi is an open-source AI necklace that records the conversations around you. Its official app sends every
-recording to Omi's cloud, and self-hosting that backend means Firebase, Google Cloud Storage, Pinecone, Redis and
-OpenAI, with no Compose file. The free plan stops at 300 minutes and 30 questions a month. I wanted my recordings on
-my own machine, with models I pick, and no quota. Nytka is the companion app and server that do that; this repository
-is the server, [nytka-app/android](https://github.com/nytka-app/android) is the app. Why it is built this way:
-[vision](docs/vision.md).
+Omi's official app sends every recording to Omi's cloud for transcription and summarizing, and its free plan stops
+at 300 minutes and 30 questions a month; self-hosting Omi's own backend means standing up Firebase, Google Cloud
+Storage, Pinecone, Redis and OpenAI, with no Compose file. Nytka replaces that cloud: its server keeps recordings,
+transcripts and models on a machine you run, with no quota. It is for someone who already wears an Omi pendant and
+wants transcripts, search, summaries, tasks and memories without sending their recordings to Omi's cloud or paying
+past its free tier. This repository is the server; [nytka-app/android](https://github.com/nytka-app/android) is the
+companion app that replaces Omi's. Why it is built this way: [vision](docs/vision.md).
 
-Facts as of 2026-10, checked against each project's own README or store listing. "Unknown" means the project's own
-docs do not say.
+Facts as of 2026-10, checked against each project's own README or store listing (not re-checked in this change).
+"Unknown" means the project's own docs do not say.
 
 | | Nytka | [Omi](https://github.com/BasedHardware/omi) (official app) | [Chronicle](https://github.com/SimpleOpenSoftware/chronicle) | [LocusTether](https://github.com/thecloudcowboy/locus-tether) |
 |---|---|---|---|---|
@@ -120,10 +122,10 @@ crash repeats work and never loses or duplicates it. [Architecture](docs/guide/a
 
 | | Value | Source |
 |---|---|---|
-| HTTP API routes | 82 | rows of the table in [API](docs/reference/api.md#api) |
+| HTTP API routes | 121 | rows of the table in [API](docs/reference/api.md#api) |
 | MCP tools | 22 (19 read, 3 write) | [MCP](docs/reference/api.md#mcp) |
-| Database migrations | 32 | `db/migrations/` |
-| Test methods | 1,391 | `[Fact]` and `[Theory]` in `tests/` |
+| Database migrations | 66 | `db/migrations/` |
+| Test methods | 1,904 | `[Fact]` and `[Theory]` in `tests/` |
 
 ## Docs
 

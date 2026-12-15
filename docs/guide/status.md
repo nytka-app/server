@@ -1,13 +1,13 @@
 ---
 title: "Status"
-description: "What works, what is partial and what is not built in Nytka server v0.31.0 and Android app v0.23.0, with the test behind each."
+description: "What works, what is partial and what is not built in Nytka server v0.36.10, with the test behind each."
 order: 7
 section: "Project"
 ---
 
-This page describes server v0.31.0 and Android app v0.23.0, the latest GitHub releases of
-[nytka-app/server](https://github.com/nytka-app/server/releases) and
-[nytka-app/android](https://github.com/nytka-app/android/releases). There is no 1.0 release.
+This page describes server [v0.36.10](https://github.com/nytka-app/server/releases/tag/v0.36.10), the latest
+GitHub release of [nytka-app/server](https://github.com/nytka-app/server/releases); the app's own status is in its
+own repository, [nytka-app/android](https://github.com/nytka-app/android/releases). There is no 1.0 release.
 Roadmap milestones have names and release numbers come from release-please, so the two differ
 ([vision](../../docs/vision.md#roadmap)).
 
@@ -48,6 +48,11 @@ been verified over a week of wear: that is listed below as partial.
 | Migrations through Switchknife.Migrations | works | [`MigratorAdoptionTests.cs`](../../tests/Nytka.Server.Tests/Storage/MigratorAdoptionTests.cs) |
 | Import of transcript and audio files, with range checks | works | [`FileImportTests.cs`](../../tests/Nytka.Server.Tests/Import/FileImportTests.cs) |
 | iCal feed (events, due tasks as VTODO) and Obsidian export (unique file names), webhook URLs kept out of logs | works | [`IcsWriterTests.cs`](../../tests/Nytka.Server.Tests/Calendar/IcsWriterTests.cs), [`ObsidianExportApiTests.cs`](../../tests/Nytka.Server.Tests/Api/ObsidianExportApiTests.cs) |
+| Vector search with pgvector, blended with full-text ranking | works | [`VectorSearchTests.cs`](../../tests/Nytka.Server.Tests/Search/VectorSearchTests.cs) |
+| Stored situations, built per day and summarized one by one | works | [`SituationTests.cs`](../../tests/Nytka.Server.Tests/Situations/SituationTests.cs) |
+| Speaker tracks, stable across a day, named from phone calls and the calendar, linked by meaning | works | [`TrackBuildTests.cs`](../../tests/Nytka.Server.Tests/Tracks/TrackBuildTests.cs) |
+| Nightly re-think of derived layers (derivation versions) | works | [`RethinkTests.cs`](../../tests/Nytka.Server.Tests/Rethink/RethinkTests.cs) |
+| Nightly attribution quality metrics (short share, conversations per day) | works | [`QualityTests.cs`](../../tests/Nytka.Server.Tests/Quality/QualityTests.cs) |
 
 Two rows are marked partial because of how they are gated, not because tests are missing. The
 dictionary tests skip until you fetch the Ukrainian dictionary, and CI sets
@@ -84,7 +89,6 @@ checked against it:
 | Google Play build | [vision](../../docs/vision.md#distribution-and-money) |
 | Live transcripts over WebSocket | [vision](../../docs/vision.md#roadmap) |
 | Firmware updates from the app | [vision](../../docs/vision.md#roadmap) |
-| Vector search | [vision](../../docs/vision.md#roadmap) |
 | iOS, web and desktop clients | [vision](../../docs/vision.md#roadmap) |
 | OAuth on the MCP endpoint | [MCP reference](mcp.md) |
 
