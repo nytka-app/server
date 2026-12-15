@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Headers;
 using Nytka.Audio.Frames;
+using Nytka.Server.Jobs;
 
 namespace Nytka.Server.Tests.Api;
 
@@ -52,6 +53,12 @@ public sealed class WebRecorderTests(PostgresFixture db) : IAsyncLifetime, IClas
         content.Headers.ContentType = new MediaTypeHeaderValue(ChunkFormat.MediaType);
 
         var response = await _server.CreateAuthorizedClient().PostAsync("/api/v1/chunks", content);
+        await _server.RunJobsAsync();
+
+        // The second of silence is shorter than the pause that closes a batch by itself, and the chunk arrived just now:
+        // the batch closes when the session goes idle.
+        _server.Time.Advance(TimeSpan.FromSeconds(61));
+        await _server.Get<Scheduler>().TickAsync(default);
         await _server.RunJobsAsync();
 
         Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
