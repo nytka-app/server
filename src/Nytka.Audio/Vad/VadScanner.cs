@@ -16,19 +16,19 @@ public static class VadScanner
         var size = vad.WindowSamples;
         var buffer = new float[size];
         var windows = new List<VadWindow>(timeline.Samples.Length / size);
-        var frames = timeline.Samples.Length / Timeline.SamplesPerFrame;
+        var frames = timeline.Samples.Length / timeline.SamplesPerFrame;
         var runStart = 0;
 
         for (var frame = 1; frame <= frames; frame++)
         {
-            if (frame < frames && StartMs(timeline, frame) == StartMs(timeline, frame - 1) + Frame.DurationMs)
+            if (frame < frames && StartMs(timeline, frame) == StartMs(timeline, frame - 1) + timeline.FrameMs)
             {
                 continue;
             }
 
             vad.Reset();
-            var runEnd = frame * Timeline.SamplesPerFrame;
-            for (var start = runStart * Timeline.SamplesPerFrame; start + size <= runEnd; start += size)
+            var runEnd = frame * timeline.SamplesPerFrame;
+            for (var start = runStart * timeline.SamplesPerFrame; start + size <= runEnd; start += size)
             {
                 for (var i = 0; i < size; i++)
                 {
@@ -45,5 +45,5 @@ public static class VadScanner
         return windows;
     }
 
-    private static long StartMs(Timeline timeline, int frame) => timeline.CaptureMsAt(frame * Timeline.SamplesPerFrame);
+    private static long StartMs(Timeline timeline, int frame) => timeline.CaptureMsAt(frame * timeline.SamplesPerFrame);
 }

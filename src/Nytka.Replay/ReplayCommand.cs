@@ -74,7 +74,7 @@ public static class ReplayCommand
             chunks = ReplayChunker.Build(audio.Samples, Guid.CreateVersion7(), start.ToUnixTimeMilliseconds());
         }
 
-        var duration = TimeSpan.FromMilliseconds(chunks.Sum(c => c.Frames.Count) * (double)Frame.DurationMs);
+        var duration = TimeSpan.FromMilliseconds(chunks.Sum(c => c.Frames.Sum(f => f.DurationMs)));
 
         if (output is not null)
         {

@@ -82,3 +82,11 @@ with open(out, "w") as f:
     f.write("\n")
 print(len(features), len(features[0]), len(fingerprint))
 ```
+
+## `lc3/sine-440.lc3` and `lc3/sine-440.pcm`
+
+A synthetic 440 Hz sine (amplitude 8000, no voice), 50 LC3 frames of 10 ms at 16 kHz, 40 bytes each, and the 16-bit
+little-endian mono samples liblc3 decodes them to. `Lc3Tests` decodes the frames and compares the result with the PCM
+file sample for sample, so a change of decoder binding, frame size or library version shows up. Regenerate with
+`python3 -I tests/fixtures/lc3/generate.py src/Nytka.Audio/Native/liblc3.so tests/fixtures/lc3` after
+`scripts/fetch-liblc3.sh`; a new liblc3 tag can change the bytes, which is the point of pinning the tag.

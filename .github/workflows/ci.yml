@@ -34,6 +34,8 @@ jobs:
       - run: scripts/fetch-speaker-model.sh
       # Likewise YAMNet; NYTKA_REQUIRE_AUDIO_TAGGER makes a missing file fail its test instead of skipping it.
       - run: scripts/fetch-audio-tagger.sh
+      # liblc3, the codec 40 decoder; NYTKA_REQUIRE_LC3 makes a missing library fail its tests instead of skipping them.
+      - run: scripts/fetch-liblc3.sh
       - run: dotnet restore
       - run: dotnet build --no-restore -c Release
       # The search tests mount the Ukrainian dictionary into their Postgres; NYTKA_REQUIRE_DICTIONARY makes
@@ -46,6 +48,7 @@ jobs:
           NYTKA_REQUIRE_DICTIONARY: "1"
           NYTKA_REQUIRE_SPEAKER_MODEL: "1"
           NYTKA_REQUIRE_AUDIO_TAGGER: "1"
+          NYTKA_REQUIRE_LC3: "1"
       # The audio tests need no Docker and take seconds: one shard runs them.
       - name: Audio tests
         if: matrix.shard == 4
@@ -53,6 +56,7 @@ jobs:
         env:
           NYTKA_REQUIRE_SPEAKER_MODEL: "1"
           NYTKA_REQUIRE_AUDIO_TAGGER: "1"
+          NYTKA_REQUIRE_LC3: "1"
 
   # The one check the repository requires, under its old name: green when every shard is.
   build:

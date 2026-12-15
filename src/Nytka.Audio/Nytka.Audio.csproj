@@ -1,5 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <PropertyGroup>
+    <!-- The LC3 decoder binds liblc3 with pointers (Decoding/Lc3FrameDecoder.cs). -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
   <ItemGroup>
     <PackageReference Include="Concentus" Version="2.2.3" />
     <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.32.0" />
@@ -13,6 +18,9 @@
     <!-- Fetched, not committed (scripts/fetch-audio-tagger.sh); without them the build copies nothing. -->
     <None Update="Models\yamnet.onnx" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Models\yamnet_class_map.csv" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Built, not committed (scripts/fetch-liblc3.sh); without it the build copies nothing and LC3 is refused. -->
+    <None Update="Native\liblc3.so" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Native\liblc3.dylib" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

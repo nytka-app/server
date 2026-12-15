@@ -93,7 +93,9 @@ The search tests that need the Ukrainian dictionary skip themselves until you ru
 `scripts/fetch-speaker-model.sh`, which puts TitaNet-small in `src/Nytka.Audio/Models/` (run it before
 `dotnet build`, which copies the model beside the binaries), and `NYTKA_REQUIRE_SPEAKER_MODEL=1`. The audio
 tagger test takes `scripts/fetch-audio-tagger.sh` (YAMNet and its class map, same place) and
-`NYTKA_REQUIRE_AUDIO_TAGGER=1`.
+`NYTKA_REQUIRE_AUDIO_TAGGER=1`. The LC3 tests (codec 40, the Friend pendant) take `scripts/fetch-liblc3.sh`, which builds
+`liblc3` from a pinned tag into `src/Nytka.Audio/Native/` (needs git and a C compiler) before `dotnet build`, and
+`NYTKA_REQUIRE_LC3=1`. Without the library the server runs and refuses codec 40; the Docker image builds it.
 
 ## Offline sync
 

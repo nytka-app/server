@@ -24,8 +24,8 @@ public sealed record BatchAudio(short[] Samples, OffsetMap Map, IReadOnlyList<Fr
             var index = start;
             while (index < end)
             {
-                var frame = index / Timeline.SamplesPerFrame;
-                var pieceEnd = Math.Min(end, (frame + 1) * Timeline.SamplesPerFrame);
+                var frame = index / timeline.SamplesPerFrame;
+                var pieceEnd = Math.Min(end, (frame + 1) * timeline.SamplesPerFrame);
                 var offsetMs = samples.Count / SamplesPerMs;
                 var captureMs = timeline.CaptureMsAt(index);
 

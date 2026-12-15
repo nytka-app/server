@@ -10,16 +10,16 @@ public static class ReplayChunker
     public static IReadOnlyList<Chunk> Build(ReadOnlySpan<short> samples, Guid session, long startMs)
     {
         var encoder = new OpusFrameEncoder();
-        var count = (samples.Length + Timeline.SamplesPerFrame - 1) / Timeline.SamplesPerFrame;
+        var count = (samples.Length + Codecs.Opus.SamplesPerFrame - 1) / Codecs.Opus.SamplesPerFrame;
         var frames = new List<Frame>(count);
-        var buffer = new short[Timeline.SamplesPerFrame];
+        var buffer = new short[Codecs.Opus.SamplesPerFrame];
 
         for (var i = 0; i < count; i++)
         {
-            var offset = i * Timeline.SamplesPerFrame;
+            var offset = i * Codecs.Opus.SamplesPerFrame;
             Array.Clear(buffer);
-            samples.Slice(offset, Math.Min(Timeline.SamplesPerFrame, samples.Length - offset)).CopyTo(buffer);
-            frames.Add(new Frame((uint)i, startMs + (long)i * Frame.DurationMs, encoder.Encode(buffer)));
+            samples.Slice(offset, Math.Min(Codecs.Opus.SamplesPerFrame, samples.Length - offset)).CopyTo(buffer);
+            frames.Add(new Frame((uint)i, startMs + (long)i * Codecs.Opus.FrameMs, encoder.Encode(buffer)));
         }
 
         return frames.Chunk(ChunkFormat.MaxFrames)

@@ -67,7 +67,7 @@ public sealed class AudioImportBuilderTests
     [Fact]
     public void Encode_times_frames_20ms_apart_from_the_start_time()
     {
-        var frames = AudioImportBuilder.Encode(Tone(Timeline.SamplesPerFrame * 3), StartedAt);
+        var frames = AudioImportBuilder.Encode(Tone(Codecs.Opus.SamplesPerFrame * 3), StartedAt);
 
         Assert.Equal(3, frames.Count);
         Assert.Equal([0u, 1u, 2u], frames.Select(f => f.Seq));
@@ -78,7 +78,7 @@ public sealed class AudioImportBuilderTests
     [Fact]
     public void Encode_pads_a_final_partial_frame()
     {
-        var frames = AudioImportBuilder.Encode(Tone(Timeline.SamplesPerFrame + 1), StartedAt);
+        var frames = AudioImportBuilder.Encode(Tone(Codecs.Opus.SamplesPerFrame + 1), StartedAt);
 
         Assert.Equal(2, frames.Count);
     }
@@ -87,7 +87,7 @@ public sealed class AudioImportBuilderTests
     public void BuildChunks_splits_at_the_wire_formats_frame_limit()
     {
         var session = Guid.NewGuid();
-        var frames = AudioImportBuilder.Encode(Tone(Timeline.SamplesPerFrame * (ChunkFormat.MaxFrames + 200)), StartedAt);
+        var frames = AudioImportBuilder.Encode(Tone(Codecs.Opus.SamplesPerFrame * (ChunkFormat.MaxFrames + 200)), StartedAt);
 
         var chunks = AudioImportBuilder.BuildChunks(session, frames);
 
@@ -105,7 +105,7 @@ public sealed class AudioImportBuilderTests
     public void BuildChunks_round_trips_through_the_wire_format()
     {
         var session = Guid.NewGuid();
-        var frames = AudioImportBuilder.Encode(Tone(Timeline.SamplesPerFrame * 5), StartedAt);
+        var frames = AudioImportBuilder.Encode(Tone(Codecs.Opus.SamplesPerFrame * 5), StartedAt);
 
         var chunk = Assert.Single(AudioImportBuilder.BuildChunks(session, frames));
         var written = ChunkFormat.Write(chunk);

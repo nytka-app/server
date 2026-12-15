@@ -136,7 +136,7 @@ public sealed class ProcessSessionHandler(
             throw new InvalidOperationException("The setting mute.windows is not valid; nothing is processed until it is fixed.");
         }
 
-        var muted = windows.Intervals(UserTimeZone.Resolve(settings), timeline.StartMs, timeline.EndMs, Frame.DurationMs);
+        var muted = windows.Intervals(UserTimeZone.Resolve(settings), timeline.StartMs, timeline.EndMs, timeline.FrameMs);
         var kept = detection.Subtract(muted, Detector.MinSpeechMs);
         var droppedMs = detection.DurationMs - kept.DurationMs;
         if (droppedMs > 0)
@@ -265,7 +265,7 @@ public sealed class ProcessSessionHandler(
             pieces.Add(new NewSpeechAudio(
                 DateTimeOffset.FromUnixTimeMilliseconds(baseMs),
                 DateTimeOffset.FromUnixTimeMilliseconds(current.Max(f => f.EndMs)),
-                ChunkFormat.Write(new Chunk(session, ChunkFormat.OpusFs320, 0, baseMs, [.. current]))));
+                ChunkFormat.Write(new Chunk(session, current[0].Codec, 0, baseMs, [.. current]))));
             current.Clear();
             bytes = ChunkFormat.HeaderSize;
         }

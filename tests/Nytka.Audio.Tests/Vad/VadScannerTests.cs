@@ -20,7 +20,7 @@ public class VadScannerTests
     [Fact]
     public void Scan_maps_windows_to_capture_times()
     {
-        var silence = new OpusFrameEncoder().Encode(new short[Timeline.SamplesPerFrame]);
+        var silence = new OpusFrameEncoder().Encode(new short[Codecs.Opus.SamplesPerFrame]);
         // Two stretches of 4 frames (1280 samples: 2 windows and 256 samples left over each),
         // with a one-second jump in capture time between them.
         long[] times = [0, 20, 40, 60, 1060, 1080, 1100, 1120];

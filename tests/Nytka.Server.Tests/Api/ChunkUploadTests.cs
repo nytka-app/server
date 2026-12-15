@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Dapper;
+using Nytka.Audio.Frames;
 
 namespace Nytka.Server.Tests.Api;
 
@@ -27,11 +28,10 @@ public sealed class ChunkUploadTests(PostgresFixture db) : IAsyncLifetime, IClas
         return await connection.ExecuteScalarAsync<long>(sql);
     }
 
-    [Theory]
-    [InlineData(40)]
-    [InlineData(50)]
-    public async Task Refuses_a_reserved_codec_with_400_naming_it(byte codec)
+    [Fact]
+    public async Task Refuses_a_reserved_codec_with_400_naming_it()
     {
+        const byte codec = 50;
         var bytes = TestChunks.Build(_session, 0, 10);
         bytes[5] = codec;
 
@@ -40,6 +40,29 @@ public sealed class ChunkUploadTests(PostgresFixture db) : IAsyncLifetime, IClas
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Contains($"Codec {codec}", await response.Content.ReadAsStringAsync(), StringComparison.Ordinal);
         Assert.Equal(0, await Count("select count(*) from audio_chunks"));
+    }
+
+    [Lc3Fact]
+    public async Task Stores_an_lc3_chunk_and_its_session_keeps_the_codec()
+    {
+        var response = await _factory.CreateAuthorizedClient().PostAsync(
+            "/api/v1/chunks", TestChunks.Content(TestChunks.Build(_session, 0, 10, codec: Codecs.Lc3.Value)));
+
+        Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
+        Assert.Equal(1, await Count($"select count(*) from capture_sessions where id = '{_session}' and codec = 40"));
+    }
+
+    [Lc3Fact]
+    public async Task A_session_uses_one_codec()
+    {
+        await Upload(0, 10);
+
+        var response = await _factory.CreateAuthorizedClient().PostAsync(
+            "/api/v1/chunks", TestChunks.Content(TestChunks.Build(_session, 10, 10, 1_759_100_000_200, Codecs.Lc3.Value)));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Contains("A capture session uses one codec.", await response.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        Assert.Equal(1, await Count("select count(*) from audio_chunks"));
     }
 
     [Fact]

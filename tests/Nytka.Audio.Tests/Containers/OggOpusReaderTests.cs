@@ -1,3 +1,4 @@
+using Nytka.Audio.Frames;
 using Nytka.Audio.Containers;
 using Nytka.Audio.Decoding;
 using Nytka.Audio.Playback;
@@ -13,7 +14,7 @@ public sealed class OggOpusReaderTests
         var phase = 0L;
         for (var i = 0; i < count; i++)
         {
-            var pcm = new short[Timeline.SamplesPerFrame];
+            var pcm = new short[Codecs.Opus.SamplesPerFrame];
             for (var s = 0; s < pcm.Length; s++, phase++)
             {
                 pcm[s] = (short)(0.3 * short.MaxValue * Math.Sin(2 * Math.PI * 440 * phase / Timeline.SampleRate));

@@ -1,3 +1,4 @@
+using Nytka.Audio.Decoding;
 using Nytka.Audio.Frames;
 using Nytka.Audio.Playback;
 using Nytka.Server.Api;
@@ -19,10 +20,21 @@ public static class CardClip
     public static byte[]? Cut(IEnumerable<byte[]> bodies, DateTime from, DateTime until, uint serial, int maxMs)
     {
         long fromMs = new DateTimeOffset(from, TimeSpan.Zero).ToUnixTimeMilliseconds(), untilMs = new DateTimeOffset(until, TimeSpan.Zero).ToUnixTimeMilliseconds();
-        var frames = AudioEndpoints.ReadFrames(bodies)
-            .Where(f => f.CapturedAtMs >= fromMs && f.CapturedAtMs < untilMs)
-            .Take(maxMs / Frame.DurationMs)
-            .ToList();
+        var picked = new List<Frame>();
+        var pickedMs = 0;
+        foreach (var frame in AudioEndpoints.ReadFrames(bodies).Where(f => f.CapturedAtMs >= fromMs && f.CapturedAtMs < untilMs))
+        {
+            if (pickedMs + frame.DurationMs > maxMs)
+            {
+                break;
+            }
+
+            picked.Add(frame);
+            pickedMs += frame.DurationMs;
+        }
+
+        // Only what is cut gets decoded and encoded again when the codec is not Opus.
+        var frames = OpusTranscoder.ToOpusFrames(picked);
         return frames.Count == 0 ? null : OggOpusWriter.Write([.. frames.Select(f => f.Payload)], serial);
     }
 }

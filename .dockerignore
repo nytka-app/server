@@ -6,3 +6,5 @@ docs/
 tests/
 # The build fetches and checks its own copy (scripts/fetch-speaker-model.sh).
 src/Nytka.Audio/Models/nemo_en_titanet_small.onnx
+# Host-built liblc3 (scripts/fetch-liblc3.sh); the image builds its own for the target platform.
+src/Nytka.Audio/Native/

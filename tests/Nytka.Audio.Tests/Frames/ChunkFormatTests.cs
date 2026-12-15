@@ -1,3 +1,5 @@
+using Nytka.Audio.Decoding;
+using Nytka.Audio.Tests.Decoding;
 using Nytka.Audio.Frames;
 
 namespace Nytka.Audio.Tests.Frames;
@@ -49,7 +51,6 @@ public class ChunkFormatTests
     [InlineData(3, 0x4C, "NYTK")]      // magic
     [InlineData(4, 0x02, "version")]   // version
     [InlineData(5, 0x14, "Codec 20")]  // unknown codec
-    [InlineData(5, 40, "Codec 40")]    // LC3, reserved
     [InlineData(5, 50, "Codec 50")]    // AAC, reserved
     public void Rejects_a_bad_header(int index, byte value, string message)
     {
@@ -61,7 +62,45 @@ public class ChunkFormatTests
     }
 
     [Fact]
-    public void Accepts_only_opus_for_now() => Assert.Equal([21], ChunkFormat.AcceptedCodecs);
+    public void Aac_stays_reserved() => Assert.Contains("Codec 50", Assert.Throws<ChunkFormatException>(
+        () => ChunkFormat.Read(WithCodec(50))).Message, StringComparison.Ordinal);
+
+    [Fact]
+    public void Accepts_opus_always_and_lc3_when_the_library_loads()
+    {
+        var expected = Lc3FrameDecoder.IsLibraryAvailable() ? new[] { 21, 40 } : new[] { 21 };
+
+        Assert.Equal(expected, ChunkFormat.AcceptedCodecs.ToArray());
+    }
+
+    [Fact]
+    public void Refuses_lc3_while_the_library_is_missing()
+    {
+        if (Lc3FrameDecoder.IsLibraryAvailable())
+        {
+            return;
+        }
+
+        Assert.Contains("Codec 40", Assert.Throws<ChunkFormatException>(
+            () => ChunkFormat.Read(WithCodec(40))).Message, StringComparison.Ordinal);
+    }
+
+    [Lc3Fact]
+    public void Reads_an_lc3_chunk_with_10_ms_frames()
+    {
+        var chunk = ChunkFormat.Read(WithCodec(40));
+
+        Assert.Equal(Codecs.Lc3.Value, chunk.Codec);
+        Assert.All(chunk.Frames, f => Assert.Equal(10, f.DurationMs));
+        Assert.Equal(ChunkFormat.Write(chunk), WithCodec(40));
+    }
+
+    private static byte[] WithCodec(byte codec)
+    {
+        var bytes = GoldenBytes();
+        bytes[5] = codec;
+        return bytes;
+    }
 
     [Fact]
     public void Reads_a_stored_v1_chunk_unchanged()
