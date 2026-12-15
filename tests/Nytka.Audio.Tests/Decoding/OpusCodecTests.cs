@@ -33,10 +33,10 @@ public class OpusCodecTests
         var pcm = Sine(1.0);
         var encoder = new OpusFrameEncoder();
         var frames = new List<Frame>();
-        for (var i = 0; i < pcm.Length / Timeline.SamplesPerFrame; i++)
+        for (var i = 0; i < pcm.Length / Codecs.Opus.SamplesPerFrame; i++)
         {
-            var payload = encoder.Encode(pcm.AsSpan(i * Timeline.SamplesPerFrame, Timeline.SamplesPerFrame));
-            frames.Add(new Frame((uint)i, i * Frame.DurationMs, payload));
+            var payload = encoder.Encode(pcm.AsSpan(i * Codecs.Opus.SamplesPerFrame, Codecs.Opus.SamplesPerFrame));
+            frames.Add(new Frame((uint)i, i * Codecs.Opus.FrameMs, payload));
         }
 
         var timeline = Timeline.Decode(frames);
@@ -53,7 +53,7 @@ public class OpusCodecTests
 
         var pcm = decoder.Decode(new byte[] { 0xFF, 0xFE, 0x00, 0x13, 0x37 });
 
-        Assert.Equal(Timeline.SamplesPerFrame, pcm.Length);
+        Assert.Equal(Codecs.Opus.SamplesPerFrame, pcm.Length);
     }
 
     [Fact]

@@ -6,8 +6,10 @@ namespace Nytka.Audio.Decoding;
 /// Decodes Opus FS320 frames to 16 kHz mono PCM. Opus keeps state between frames, so use one
 /// decoder per stream, in order.
 /// </summary>
-public sealed class OpusFrameDecoder
+public sealed class OpusFrameDecoder : IFrameDecoder
 {
+    private const int SamplesPerFrame = 320;
+
     private readonly IOpusDecoder _decoder = OpusCodecFactory.CreateDecoder(Timeline.SampleRate, 1);
 
     /// <summary>
@@ -16,11 +18,11 @@ public sealed class OpusFrameDecoder
     /// </summary>
     public short[] Decode(ReadOnlySpan<byte> frame)
     {
-        var pcm = new short[Timeline.SamplesPerFrame];
+        var pcm = new short[SamplesPerFrame];
         try
         {
-            var decoded = _decoder.Decode(frame, pcm, Timeline.SamplesPerFrame);
-            if (decoded != Timeline.SamplesPerFrame)
+            var decoded = _decoder.Decode(frame, pcm, SamplesPerFrame);
+            if (decoded != SamplesPerFrame)
             {
                 Array.Clear(pcm);
             }
@@ -32,5 +34,9 @@ public sealed class OpusFrameDecoder
         }
 
         return pcm;
+    }
+
+    public void Dispose()
+    {
     }
 }

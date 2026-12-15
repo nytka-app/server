@@ -1,3 +1,4 @@
+using Nytka.Audio.Frames;
 using Nytka.Audio.Decoding;
 
 namespace Nytka.Audio.Tests.Decoding;
@@ -7,7 +8,7 @@ public sealed class OpusPacketDecoderTests
     private static byte[] TonePacket()
     {
         var encoder = new OpusFrameEncoder();
-        var pcm = new short[Timeline.SamplesPerFrame];
+        var pcm = new short[Codecs.Opus.SamplesPerFrame];
         for (var s = 0; s < pcm.Length; s++)
         {
             pcm[s] = (short)(0.3 * short.MaxValue * Math.Sin(2 * Math.PI * 440 * s / Timeline.SampleRate));
@@ -23,7 +24,7 @@ public sealed class OpusPacketDecoderTests
 
         var pcm = decoder.Decode(TonePacket());
 
-        Assert.Equal(Timeline.SamplesPerFrame, pcm.Length);
+        Assert.Equal(Codecs.Opus.SamplesPerFrame, pcm.Length);
         Assert.True(pcm.Max() > 5000, "the tone survived decoding");
     }
 
@@ -32,11 +33,11 @@ public sealed class OpusPacketDecoderTests
     {
         var decoder = new OpusPacketDecoder();
         var encoder = new OpusFrameEncoder();
-        var packets = Enumerable.Range(0, 5).Select(_ => encoder.Encode(new short[Timeline.SamplesPerFrame])).ToList();
+        var packets = Enumerable.Range(0, 5).Select(_ => encoder.Encode(new short[Codecs.Opus.SamplesPerFrame])).ToList();
 
         foreach (var packet in packets)
         {
-            Assert.Equal(Timeline.SamplesPerFrame, decoder.Decode(packet).Length);
+            Assert.Equal(Codecs.Opus.SamplesPerFrame, decoder.Decode(packet).Length);
         }
     }
 

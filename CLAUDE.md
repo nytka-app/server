@@ -23,6 +23,8 @@ scripts/fetch-uk-dictionary.sh --accept-licence   # fills tsearch_data/; the dic
 NYTKA_REQUIRE_DICTIONARY=1 dotnet test   # as CI runs it: a missing dictionary fails instead of skipping
 scripts/fetch-speaker-model.sh           # TitaNet-small into src/Nytka.Audio/Models/ (before the build); voice tests skip without it
 NYTKA_REQUIRE_SPEAKER_MODEL=1 dotnet test   # as CI runs it: a missing speaker model fails instead of skipping
+scripts/fetch-liblc3.sh                  # builds liblc3 (git + a C compiler) into src/Nytka.Audio/Native/; LC3 tests skip without it
+NYTKA_REQUIRE_LC3=1 dotnet test          # as CI runs it: a missing liblc3 fails instead of skipping
 dotnet run --project src/Nytka.Server    # needs ConnectionStrings__Postgres, Nytka__AdminToken, Nytka__Stt__Url
 dotnet run --project src/Nytka.Replay -- --server http://127.0.0.1:8080 --wav speech.wav
 docker compose up -d --build
@@ -69,6 +71,7 @@ Dev builds skip the Roslyn analyzers when `DOTNET_FAST_COMPILE=1` (the devbox `d
 - Nullable enabled, warnings as errors, code style enforced in the build.
 - Dapper maps constructor parameters to column names: alias every column (`started_at as StartedAt`)
   and read `timestamptz` as `DateTime` (Npgsql returns `Kind = Utc`); writes may pass `DateTimeOffset`.
+- A frame's length is its codec's (`Codecs`: Opus 20 ms, LC3 10 ms): never write 20 or 320 for "one frame"; read `Frame.DurationMs`, `Timeline.FrameMs` or `Codecs.Opus.*`. Playback and clips are Opus, so `OpusTranscoder` re-encodes other codecs.
 - One SQL file per migration under `db/migrations/`, numbered, never edited once applied.
   CI lints each added migration with squawk (`.squawk.toml`); accept a finding on purpose with `-- squawk-ignore <rule>` and the reason.
 - A setting is a `SettingDefinition` in a settings group. Its variable is `Nytka__` plus the key with

@@ -8,7 +8,7 @@ codec can never lose audio, and what it would take to decode one. The device sur
 
 Verified against `main` at `b6d9fd1` on 2026-10-20.
 
-Status: step 1 built (NYTKA-120): codec registry, `codecs` in `/api/v1/info`. Step 2 waits for the Friend pendant.
+Status: step 1 built (NYTKA-120): codec registry, `codecs` in `/api/v1/info`. Step 2 built (the Friend pendant's LC3, codec 40): see "When a second codec is accepted" for what was chosen. Tested with a synthetic tone, not with a pendant.
 
 ## Done when
 
@@ -46,7 +46,7 @@ same codec by history, and no other value is borrowed from Omi.
 | Value | Codec | Frame | Rate | Accepted |
 |---|---|---|---|---|
 | 21 | Opus, one packet per frame | 20 ms | 16 kHz output | Yes (since v0.1) |
-| 40 | LC3 | 10 ms | 16 kHz | Reserved: Friend pendant, after a decoder ships |
+| 40 | LC3 | 10 ms | 16 kHz | Yes, when `liblc3` loads (the Docker image carries it) |
 | 50 | AAC in ADTS | per frame header | UNKNOWN | Reserved: Bee, only if its audio stops being encrypted |
 
 A reserved value is refused like any unknown value until its row says "Yes". The format version stays 1:
@@ -64,18 +64,32 @@ without the field is read by the app as `[21]`; the app decodes JSON with `ignor
 apps are unaffected. Before it captures from a recorder, the app checks the recorder's codec against this
 list and refuses the connection with a fixed sentence when it is missing.
 
-### When a second codec is accepted
+### The second codec: LC3 (built)
 
-Not part of the first PR. What has to change, so its size is known:
+How each point of the plan came out:
 
-- `Frame.DurationMs` becomes a property of the codec; `Timeline.Decode` picks the decoder by `chunk.Codec`
-  and builds frame starts from the codec's frame length.
-- Playback and card clips are Ogg Opus. For a non-Opus codec, decode to PCM and re-encode with
-  `OpusFrameEncoder` (it exists, `Decoding/OpusFrameEncoder.cs`), or serve WAV; pick one in that PR.
-- A session holds one codec. `ChunkStore` refuses a chunk whose codec differs from the session's earlier
-  chunks with `400` ("A capture session uses one codec."). The app never mixes, so this only guards bugs.
-- LC3 has no managed .NET decoder known to us (UNKNOWN); it would mean a native `liblc3` build in the
-  image. That cost is why Friend comes last.
+- The registry is `Codecs` (`Frames/Codecs.cs`): value, name, frame length, decoder and an availability test. A row
+  is accepted when it has a decoder and that decoder's library loads, so a server without `liblc3` lists
+  `codecs: [21]` and refuses 40, with no setting to forget. `Frame.DurationMs` is the codec's frame length.
+- `Timeline.Decode` picks the decoder from the frames' codec and lays them on a grid of that codec's frame length
+  (10 ms for LC3, 160 samples), by capture time as before. A timeline holds one codec; the voice, VAD and batching
+  code reads `timeline.FrameMs` and `timeline.SamplesPerFrame` instead of constants.
+- Playback and card clips stay Ogg Opus. LC3 is decoded and encoded again with `OpusFrameEncoder`
+  (`OpusTranscoder`): each run of frames that follow each other in capture time becomes whole 20 ms Opus frames
+  (the last padded with silence) stamped with capture times, so gaps survive. WAV was the other choice: about 8
+  times larger than Opus at 32 kbit/s, and every client would learn a second type. The cost is one more lossy
+  step on LC3 audio, and a transcode per playback request or clip.
+- A session holds one codec. `capture_sessions.codec` (migration 0072, default 21: every older session is Opus)
+  is set by the first chunk; `ChunkStore` refuses another codec with `400` "A capture session uses one codec."
+  A processed chunk loses its body, so the header byte could not answer this later.
+- The decoder is `liblc3` (Google, Apache-2.0), built from a pinned, commit-checked tag by
+  `scripts/fetch-liblc3.sh` into `src/Nytka.Audio/Native/` and called through P/Invoke (`Lc3FrameDecoder`). It is a
+  shared library of about 423 KB (one C source set, no dependency beyond libm), and decoding 60 s of audio took
+  about 25 ms in the test run (see the PR for the measurement). A damaged frame decodes to silence.
+
+Known limits: a conversation whose frames mix two codecs is refused by `Timeline.Decode` (the session rule keeps
+the app from producing one); the coverage report's phone-counter paths assume 20 ms frames; `liblc3` runs at 16 kHz
+mono, 10 ms, which is what the Friend pendant sends.
 
 ## Roadmap
 
@@ -87,5 +101,5 @@ Plaud and Fieldy, both Opus, both on sale. Bee comes back only if that changes.
 
 1. Codec registry and `codecs` in `/api/v1/info`; refusal message names the codec; tests that a stored
    v1 chunk still reads. No hardware.
-2. (Later, with the Friend pendant) per-codec frame length, LC3 decoder, playback for non-Opus, one codec
+2. (Built, without hardware) per-codec frame length, LC3 decoder, playback for non-Opus, one codec
    per session.

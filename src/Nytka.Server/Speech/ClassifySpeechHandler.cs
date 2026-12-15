@@ -90,7 +90,7 @@ public sealed partial class ClassifySpeechHandler(
         var until = Math.Min(
             new DateTimeOffset(stretch.End, TimeSpan.Zero).ToUnixTimeMilliseconds(), from + (long)Stretches.MaxLength.TotalMilliseconds);
         var picked = frames.Where(f => f.CapturedAtMs >= from && f.CapturedAtMs < until).ToList();
-        if (picked.Count * Frame.DurationMs < MinAudioMs)
+        if (picked.Sum(f => f.DurationMs) < MinAudioMs)
         {
             return null;
         }

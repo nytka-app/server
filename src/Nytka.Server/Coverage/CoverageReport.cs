@@ -109,7 +109,8 @@ public sealed class CoverageReport(TimeZoneInfo zone, CoverageBucket bucket, Dat
     /// <summary>The pendant's ring stores about 80 ms of audio in a packet (the app's own estimate).</summary>
     private const double PacketS = 0.08;
 
-    private const double FrameS = Frame.DurationMs / 1000.0;
+    /// <summary>Seconds one frame covers where only a counter from the phone says how many, with no chunk to ask: the Opus frame.</summary>
+    private const double FrameS = 0.02;
 
     private const string Muted = "muted";
     private const string Away = "away";
@@ -303,7 +304,7 @@ public sealed class CoverageReport(TimeZoneInfo zone, CoverageBucket bucket, Dat
     {
         foreach (var chunk in chunks)
         {
-            Spread(Start(chunk), End(chunk), chunk.FrameCount * FrameS, (a, seconds) => a.ReceivedS += seconds);
+            Spread(Start(chunk), End(chunk), chunk.FrameCount * chunk.FrameS, (a, seconds) => a.ReceivedS += seconds);
         }
     }
 
@@ -327,7 +328,7 @@ public sealed class CoverageReport(TimeZoneInfo zone, CoverageBucket bucket, Dat
                 if (chunk.FirstSeq > expected)
                 {
                     var start = lastAudio ?? seen?[0].At ?? Start(chunk);
-                    AddLoss(MissingChunk, start, Max(start, Start(chunk)), (chunk.FirstSeq - expected) * FrameS);
+                    AddLoss(MissingChunk, start, Max(start, Start(chunk)), (chunk.FirstSeq - expected) * chunk.FrameS);
                 }
 
                 expected = Math.Max(expected, chunk.FirstSeq + chunk.FrameCount);
@@ -338,7 +339,7 @@ public sealed class CoverageReport(TimeZoneInfo zone, CoverageBucket bucket, Dat
             if (queued > expected)
             {
                 var start = lastAudio ?? seen![0].At;
-                var tail = (queued - expected) * FrameS;
+                var tail = (queued - expected) * (held?.LastOrDefault()?.FrameS ?? FrameS);
                 if (session == latest)
                 {
                     AddGap(Pending, start, Max(start, seen![^1].At), loss: false, tail);
@@ -363,7 +364,7 @@ public sealed class CoverageReport(TimeZoneInfo zone, CoverageBucket bucket, Dat
                 var end = Min(End(chunk), gap.To);
                 if (end > start)
                 {
-                    seconds += chunk.FrameCount * FrameS * (end - start) / (End(chunk) - Start(chunk));
+                    seconds += chunk.FrameCount * chunk.FrameS * (end - start) / (End(chunk) - Start(chunk));
                 }
             }
 

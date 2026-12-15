@@ -32,3 +32,6 @@ CLAUDE.local.md
 /src/Nytka.Audio/Models/yamnet.onnx
 /src/Nytka.Audio/Models/yamnet_class_map.csv
 .tmp/
+
+# liblc3 is built by scripts/fetch-liblc3.sh (and the Docker build), never committed.
+/src/Nytka.Audio/Native/

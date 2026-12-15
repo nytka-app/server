@@ -14,9 +14,8 @@ conversations, summaries, tasks and memories, served over an HTTP API, webhooks 
 Docs: <https://hrabovskyi.online/projects/nytka/docs/>
 
 <!-- readme:status:start -->
-**Active, pre-1.0** (latest release [v0.36.10](https://github.com/nytka-app/server/releases), 2026-11-30). It runs
-the maintainer's own pendant daily; what works, what is partial and what is not built yet is tracked on the
-[status page](docs/guide/status.md).
+**Active, pre-1.0** (latest release [v0.37.0](https://github.com/nytka-app/server/releases), 2026-12-15). What works,
+what is partial and what is not built yet is tracked on the [status page](docs/guide/status.md).
 <!-- readme:status:end -->
 
 ```mermaid
@@ -33,27 +32,32 @@ flowchart LR
 
 ## Why
 
-Omi's official app sends every recording to Omi's cloud for transcription and summarizing, and its free plan stops
-at 300 minutes and 30 questions a month; self-hosting Omi's own backend means standing up Firebase, Google Cloud
-Storage, Pinecone, Redis and OpenAI, with no Compose file. Nytka replaces that cloud: its server keeps recordings,
-transcripts and models on a machine you run, with no quota. It is for someone who already wears an Omi pendant and
-wants transcripts, search, summaries, tasks and memories without sending their recordings to Omi's cloud or paying
-past its free tier. This repository is the server; [nytka-app/android](https://github.com/nytka-app/android) is the
-companion app that replaces Omi's. Why it is built this way: [vision](docs/vision.md).
+Omi's official app sends every recording to Omi's cloud for transcription and summarizing. Running Omi's own backend
+instead takes a Google Cloud project with Firebase, Redis, Pinecone and an OpenAI key, with no Compose file
+([its setup guide](https://github.com/BasedHardware/omi/blob/main/backend/README.md), read 2026-12-15). Nytka replaces
+that cloud: its server keeps recordings, transcripts and models on a machine you run, and sets no quota. It is for
+someone who already wears an Omi pendant and wants transcripts, search, summaries, tasks and memories without sending
+their recordings to Omi's cloud. This repository is the server;
+[nytka-app/android](https://github.com/nytka-app/android) is the companion app that replaces Omi's. Why it is built this
+way: [vision](docs/vision.md).
 
-Facts as of 2026-10, checked against each project's own README or store listing (not re-checked in this change).
-"Unknown" means the project's own docs do not say.
+How it compares, read from each project's own page on 2026-12-15. Every cell ends with a link to the page it was read
+from; the link text is the date. A fact a project's page does not state is left out, not guessed (the same table is in
+[the app's docs](https://github.com/nytka-app/android/blob/main/docs/explanation/comparison.md)).
 
-| | Nytka | [Omi](https://github.com/BasedHardware/omi) (official app) | [Chronicle](https://github.com/SimpleOpenSoftware/chronicle) | [LocusTether](https://github.com/thecloudcowboy/locus-tether) |
-|---|---|---|---|---|
-| Self-host effort | Docker Compose | Firebase, Google Cloud Storage, Pinecone, Redis, OpenAI, no Compose file | Docker + MongoDB | CUDA, Docker, Ollama, Syncthing |
-| Choose your models | any OpenAI-compatible endpoint | fixed providers with your keys | yes | Ollama only |
-| Usage quotas | none | 300 min and 30 questions a month free | none | none |
-| Offline sync from the pendant | yes | yes | unknown | no |
-| Tags | yes | no | unknown | no |
-| Raw audio export | yes | no | unknown | zip |
-| TV and media kept out of people | yes | no | no | no |
-| iOS | no | yes | yes | no |
+| | Nytka | [Omi](https://github.com/BasedHardware/omi) (official app and backend) | [Chronicle](https://github.com/SimpleOpenSoftware/chronicle) | [LocusTether](https://github.com/thecloudcowboy/locus-tether) | [Riffado](https://github.com/riffado/riffado) (was OpenPlaud) |
+|---|---|---|---|---|---|
+| License | Apache-2.0 [2026-12-15](https://github.com/nytka-app/server/blob/main/LICENSE) | MIT [2026-12-15](https://github.com/BasedHardware/omi#license) | MIT [2026-12-15](https://github.com/SimpleOpenSoftware/chronicle#readme) | MIT [2026-12-15](https://github.com/thecloudcowboy/locus-tether#readme) | AGPL-3.0 [2026-12-15](https://github.com/riffado/riffado#readme) |
+| Recorders | Omi pendant (supported); Limitless Pendant (pairable, not verified on real hardware); phone microphone, off by default [2026-12-15](https://github.com/nytka-app/android/blob/main/docs/devices.md) | Omi devices, with connectors for other wearables in the app source [2026-12-15](https://github.com/BasedHardware/omi/tree/main/app/lib/services/devices/connectors) | "OMI / Neo 1 Bluetooth wearables and phone mic capture" [2026-12-15](https://github.com/SimpleOpenSoftware/chronicle#whats-included) | Omi wearable [2026-12-15](https://github.com/thecloudcowboy/locus-tether#readme) | Plaud Note family [2026-12-15](https://github.com/riffado/riffado#readme) |
+| Phone app | Android only [2026-12-15](https://github.com/nytka-app/android#recorders) | Flutter, iOS and Android [2026-12-15](https://github.com/BasedHardware/omi#readme) | Native iOS client; no Android client listed [2026-12-15](https://github.com/SimpleOpenSoftware/chronicle#whats-included) | Android only, "no iOS build has been attempted" [2026-12-15](https://github.com/thecloudcowboy/locus-tether#readme) | Web app, no phone app [2026-12-15](https://github.com/riffado/riffado#readme) |
+| Self-host effort | Install script and Docker Compose [2026-12-15](#quick-start) | Your own Google Cloud project with Firebase, Redis, Pinecone and an OpenAI key; no Compose file [2026-12-15](https://github.com/BasedHardware/omi/blob/main/backend/README.md) | Install script, Docker or Kubernetes [2026-12-15](https://github.com/SimpleOpenSoftware/chronicle#readme) | An NVIDIA GPU host with CUDA, Docker, Ollama and Syncthing [2026-12-15](https://github.com/thecloudcowboy/locus-tether#readme) | Install script, Docker Compose, plus a Plaud account [2026-12-15](https://github.com/riffado/riffado#quick-start) |
+| Choose your models | Any OpenAI-compatible transcription and language-model endpoint [2026-12-15](#what-it-does) | Backend is set up with an OpenAI key; a request for other providers is open [2026-12-15](https://github.com/BasedHardware/omi/issues/6878) | Deepgram and OpenAI, or local Parakeet and Ollama [2026-12-15](https://github.com/SimpleOpenSoftware/chronicle#readme) | faster-whisper and Ollama [2026-12-15](https://github.com/thecloudcowboy/locus-tether#readme) | Any OpenAI-compatible provider, or Whisper in the browser [2026-12-15](https://github.com/riffado/riffado#features) |
+| Cost and quotas | Your own server and provider bills; Nytka sets no quota [2026-12-15](#why) | Free plan with transcripts, recaps and to-dos "ready later"; Pro, $269 a year, for live transcripts and the best cloud AI [2026-12-15](https://www.omi.me/pages/pricing) | Your own provider bills; the README states no quota [2026-12-15](https://github.com/SimpleOpenSoftware/chronicle#readme) | Your own hardware; the README states no quota [2026-12-15](https://github.com/thecloudcowboy/locus-tether#readme) | Your own provider bills; the README states no quota [2026-12-15](https://github.com/riffado/riffado#readme) |
+
+Omi's free plan was quoted in October as 300 minutes and 30 questions a month; its pricing page no longer says that, so
+this README does not repeat it. Rows for offline sync of the recorder's own storage, tags, raw-audio export and
+TV-and-media filtering were removed because the other projects' pages do not state them; Nytka's side of those is in the
+[feature guide](docs/explanation/features.md).
 
 ## What it does
 

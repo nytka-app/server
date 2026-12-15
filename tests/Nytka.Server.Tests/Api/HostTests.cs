@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Nytka.Audio.Decoding;
 using Nytka.Audio.Voice;
 
 namespace Nytka.Server.Tests.Api;
@@ -50,7 +51,7 @@ public class HostTests(PostgresFixture db) : IClassFixture<PostgresFixture>
         Assert.Equal(1, info.GetProperty("apiVersion").GetInt32());
         Assert.False(string.IsNullOrEmpty(info.GetProperty("serverVersion").GetString()));
         Assert.Equal("admin", info.GetProperty("scope").GetString());
-        Assert.Equal([21], info.GetProperty("codecs").EnumerateArray().Select(c => c.GetInt32()));
+        Assert.Equal(Lc3FrameDecoder.IsLibraryAvailable() ? [21, 40] : [21], info.GetProperty("codecs").EnumerateArray().Select(c => c.GetInt32()));
         // The build copies the speaker model beside the binaries when scripts/fetch-speaker-model.sh fetched it.
         Assert.Equal(
             File.Exists(SpeakerEmbedder.DefaultPath) ? ["offline-sync", "voice", "people", "review", "briefs", "tags", "tag-suggestions", "roles", "speech-kind", "context-ranges", "context-device", "context-activity", "context-now-playing", "context-gain", "task-kinds", "waiting-on", "task-create", "ledger", "calendar-feed", "auto-names", "review-clips", "usage", "transcript-upgrade", "summary-templates", "quality", "labeling", "topics", "rollups", "related", "today", "events", "insights", "nudges"] : ["offline-sync", "people", "review", "briefs", "tags", "tag-suggestions", "roles", "speech-kind", "context-ranges", "context-device", "context-activity", "context-now-playing", "context-gain", "task-kinds", "waiting-on", "task-create", "ledger", "calendar-feed", "auto-names", "review-clips", "usage", "transcript-upgrade", "summary-templates", "quality", "labeling", "topics", "rollups", "related", "today", "events", "insights", "nudges"],

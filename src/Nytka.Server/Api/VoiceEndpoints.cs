@@ -110,7 +110,7 @@ public static class VoiceEndpoints
             else
             {
                 var frames = ChunkFormat.ReadAll(body).SelectMany(c => c.Frames).ToList();
-                if (frames.Count > VoiceEnrollment.MaxSeconds * 1000 / Frame.DurationMs)
+                if (frames.Sum(f => f.DurationMs) > VoiceEnrollment.MaxSeconds * 1000)
                 {
                     return TooLong();
                 }

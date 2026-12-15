@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using Microsoft.Net.Http.Headers;
+using Nytka.Audio.Decoding;
 using Nytka.Audio.Frames;
 using Nytka.Audio.Playback;
 using Nytka.Server.Auth;
@@ -73,10 +74,16 @@ public static class AudioEndpoints
     }
 
     /// <summary>The frames of every stored piece, in order. A piece that does not parse and a frame over the Opus maximum are skipped, never reported.</summary>
-    private static async Task<List<Frame>> FramesAsync(Guid id, BatchStore batches, CancellationToken ct) =>
-        ReadFrames(await batches.SpeechAudioBodiesAsync(id, ct));
+    private static async Task<IReadOnlyList<Frame>> FramesAsync(Guid id, BatchStore batches, CancellationToken ct) =>
+        ReadOpusFrames(await batches.SpeechAudioBodiesAsync(id, ct));
 
-    /// <summary>The frames of stored pieces in order, skipping what <see cref="FramesAsync"/> skips.</summary>
+    /// <summary>
+    /// The frames as Opus, what the Ogg stream and its index hold: another codec is decoded and encoded again
+    /// (<see cref="OpusTranscoder"/>), so playback and card clips look the same whatever recorder made the audio.
+    /// </summary>
+    public static IReadOnlyList<Frame> ReadOpusFrames(IEnumerable<byte[]> bodies) => OpusTranscoder.ToOpusFrames(ReadFrames(bodies));
+
+    /// <summary>The frames of stored pieces in order, in their own codec, skipping what <see cref="FramesAsync"/> skips.</summary>
     public static List<Frame> ReadFrames(IEnumerable<byte[]> bodies)
     {
         var frames = new List<Frame>();
@@ -84,7 +91,7 @@ public static class AudioEndpoints
         {
             try
             {
-                frames.AddRange(ChunkFormat.Read(body).Frames.Where(f => f.Payload.Length <= MaxOpusPacketBytes));
+                frames.AddRange(ChunkFormat.Read(body).Frames.Where(f => f.Codec != ChunkFormat.OpusFs320 || f.Payload.Length <= MaxOpusPacketBytes));
             }
             catch (ChunkFormatException)
             {

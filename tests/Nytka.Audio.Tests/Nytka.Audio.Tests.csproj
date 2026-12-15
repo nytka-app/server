@@ -21,6 +21,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- A synthetic 440 Hz sine as LC3 frames and what liblc3 decodes them to; tests/fixtures/README.md says how. -->
+    <None Include="..\fixtures\lc3\sine-440.lc3" Link="Decoding\sine-440.lc3" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\fixtures\lc3\sine-440.pcm" Link="Decoding\sine-440.pcm" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\Nytka.Audio\Nytka.Audio.csproj" />
   </ItemGroup>
 

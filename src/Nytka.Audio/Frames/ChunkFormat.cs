@@ -21,10 +21,10 @@ public static class ChunkFormat
     public const long MaxBaseTimeMs = 253_402_300_799_999L - uint.MaxValue;
 
     /// <summary>
-    /// The codec values chunks may carry, as <c>/api/v1/info</c> lists them. <see cref="Lc3"/> and
-    /// <see cref="AacAdts"/> are reserved: refused like any unknown value until a decoder ships.
+    /// The codec values chunks may carry, as <c>/api/v1/info</c> lists them: the rows of <see cref="Codecs"/> with a
+    /// decoder that can run here. <see cref="AacAdts"/> is reserved: refused like any unknown value.
     /// </summary>
-    public static IReadOnlyList<int> AcceptedCodecs { get; } = [OpusFs320];
+    public static IReadOnlyList<int> AcceptedCodecs => Codecs.AcceptedValues;
 
     private const int RecordHeaderSize = 6;
 
@@ -53,7 +53,7 @@ public static class ChunkFormat
         }
 
         var codec = data[5];
-        if (!AcceptedCodecs.Contains(codec))
+        if (Codecs.Find(codec) is not { Accepted: true })
         {
             throw new ChunkFormatException($"Codec {codec} is not supported; accepted: {string.Join(", ", AcceptedCodecs)}.");
         }
@@ -105,7 +105,7 @@ public static class ChunkFormat
                 throw new ChunkFormatException($"The chunk is truncated at frame {i}.");
             }
 
-            frames[i] = new Frame(firstSeq + (uint)i, baseTime + offsetMs, data.Slice(position, length).ToArray());
+            frames[i] = new Frame(firstSeq + (uint)i, baseTime + offsetMs, data.Slice(position, length).ToArray(), codec);
             position += length;
         }
 

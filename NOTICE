@@ -20,6 +20,11 @@ https://github.com/tensorflow/models/tree/master/research/audioset/yamnet, under
 Copyright (c) The TensorFlow Authors. The ONNX export is by andrelgomes (https://huggingface.co/andrelgomes/yamnet-onnx).
 The weights were trained on AudioSet; no terms for the weights themselves were found.
 
+This product uses liblc3 (https://github.com/google/liblc3, tag v1.1.3), the Low Complexity Communication Codec, to
+decode codec 40 (the Friend pendant). scripts/fetch-liblc3.sh and the Docker build compile it from source into
+src/Nytka.Audio/Native/liblc3.so; the repository holds none of its source. Apache License 2.0: Copyright (c) 2022
+Google LLC.
+
 This product uses Ical.Net (https://github.com/ical-org/ical.net) to read calendar feeds, under the MIT
 License: Copyright (c) 2007-2026 ical-org and Ical.Net contributors. Ical.Net uses NodaTime
 (https://nodatime.org), under the Apache License 2.0: Copyright (c) 2009 Jon Skeet, Copyright (c) 2012 The Noda

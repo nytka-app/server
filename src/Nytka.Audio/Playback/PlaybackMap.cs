@@ -1,3 +1,4 @@
+using Nytka.Audio.Decoding;
 using Nytka.Audio.Frames;
 
 namespace Nytka.Audio.Playback;
@@ -20,25 +21,33 @@ public sealed record PlaybackMap(int DurationMs, IReadOnlyList<PlaybackRun> Runs
     /// </summary>
     public const int DriftToleranceMs = 200;
 
+    private const int FrameMs = 20;
+
+    /// <summary>The map of Opus frames, the ones the playback stream holds (<see cref="OpusTranscoder"/> makes them of other codecs).</summary>
     public static PlaybackMap Build(IReadOnlyList<Frame> frames)
     {
+        if (frames.Any(f => f.Codec != ChunkFormat.OpusFs320))
+        {
+            throw new ArgumentException("The playback stream holds Opus frames.", nameof(frames));
+        }
+
         var runs = new List<PlaybackRun>();
         var runStart = 0;
         for (var i = 0; i < frames.Count; i++)
         {
             var frame = frames[i];
             if (runs.Count > 0
-                && Math.Abs(frame.CapturedAtMs - (runs[^1].StartMs + ((long)(i - runStart) * Frame.DurationMs))) <= DriftToleranceMs)
+                && Math.Abs(frame.CapturedAtMs - (runs[^1].StartMs + ((long)(i - runStart) * FrameMs))) <= DriftToleranceMs)
             {
                 runs[^1] = runs[^1] with { EndMs = Math.Max(runs[^1].EndMs, frame.EndMs) };
             }
             else
             {
-                runs.Add(new PlaybackRun(i * Frame.DurationMs, frame.CapturedAtMs, frame.EndMs));
+                runs.Add(new PlaybackRun(i * FrameMs, frame.CapturedAtMs, frame.EndMs));
                 runStart = i;
             }
         }
 
-        return new PlaybackMap(frames.Count * Frame.DurationMs, runs);
+        return new PlaybackMap(frames.Count * FrameMs, runs);
     }
 }

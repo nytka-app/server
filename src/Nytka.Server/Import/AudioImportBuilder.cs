@@ -90,11 +90,11 @@ public static class AudioImportBuilder
         var encoder = new OpusFrameEncoder();
         var baseMs = startedAt.ToUnixTimeMilliseconds();
         var frames = new List<Frame>();
-        for (var start = 0; start < samples.Length; start += Timeline.SamplesPerFrame)
+        for (var start = 0; start < samples.Length; start += Codecs.Opus.SamplesPerFrame)
         {
-            var length = Math.Min(Timeline.SamplesPerFrame, samples.Length - start);
-            var block = length == Timeline.SamplesPerFrame ? samples.AsSpan(start, length) : Pad(samples.AsSpan(start, length));
-            frames.Add(new Frame((uint)frames.Count, baseMs + (long)frames.Count * Frame.DurationMs, encoder.Encode(block)));
+            var length = Math.Min(Codecs.Opus.SamplesPerFrame, samples.Length - start);
+            var block = length == Codecs.Opus.SamplesPerFrame ? samples.AsSpan(start, length) : Pad(samples.AsSpan(start, length));
+            frames.Add(new Frame((uint)frames.Count, baseMs + (long)frames.Count * Codecs.Opus.FrameMs, encoder.Encode(block)));
         }
 
         return frames;
@@ -137,7 +137,7 @@ public static class AudioImportBuilder
 
     private static short[] Pad(ReadOnlySpan<short> samples)
     {
-        var block = new short[Timeline.SamplesPerFrame];
+        var block = new short[Codecs.Opus.SamplesPerFrame];
         samples.CopyTo(block);
         return block;
     }
