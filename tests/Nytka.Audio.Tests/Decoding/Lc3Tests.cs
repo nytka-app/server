@@ -53,8 +53,12 @@ public class Lc3Tests
             decoded.AddRange(decoder.Decode(frame.Payload.Span));
         }
 
+        // liblc3 does its arithmetic in floating point, so another compiler or CPU may round a sample the other way.
         Assert.Equal(expected.Length, decoded.Count);
-        Assert.Equal(expected, decoded);
+        for (var i = 0; i < expected.Length; i++)
+        {
+            Assert.True(Math.Abs(expected[i] - decoded[i]) <= 1, $"sample {i}: expected {expected[i]}, got {decoded[i]}");
+        }
     }
 
     [Lc3Fact]
