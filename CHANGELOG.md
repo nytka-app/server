@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.37.0](https://github.com/nytka-app/server/compare/v0.36.10...v0.37.0) (2026-12-15)
+
+
+### ⚠ BREAKING CHANGES
+
+* **usage:** an engine stt.prices does not name is unknown, no longer free. Set Nytka__Stt__Prices to {"parakeet":{}} for a local engine, and Nytka__Prices__SourceUrl for the shared table.
+
+### Features
+
+* **usage:** no price ships in the server; read the shared price table or cost is unknown ([#370](https://github.com/nytka-app/server/issues/370)) ([ecdc990](https://github.com/nytka-app/server/commit/ecdc990b8fd9271f813f63885156240f8bd9ed87))
+
+
+### Performance Improvements
+
+* **build:** skip analyzers in dev builds, keep them in the gate ([78f4a5a](https://github.com/nytka-app/server/commit/78f4a5a728386d0cc1c1ea6ababcf27f9a006720))
+
 ## [0.36.10](https://github.com/nytka-app/server/compare/v0.36.9...v0.36.10) (2026-11-30)
 
 
