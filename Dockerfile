@@ -1,7 +1,7 @@
 # liblc3, the decoder for codec 40 (the Friend pendant), built from a pinned tag by scripts/fetch-liblc3.sh. Its own
 # stage, on the target platform with no --platform, so the library matches the runtime image and the compiler and git
 # stay out of it; only the 423 KB library moves on. A build without it still runs: the server then refuses codec 40.
-FROM ubuntu:24.04 AS lc3
+FROM ubuntu:26.04 AS lc3
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates git gcc libc6-dev \
     && rm -rf /var/lib/apt/lists/*
